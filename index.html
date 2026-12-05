@@ -35,7 +35,7 @@
     </nav>
 
     <main id="contenido">
-      <!-- HERO / EL MOMENTO: video panorámico y vertical aún pendientes. -->
+      <!-- HERO / EL MOMENTO: video Full HD para desktop; mobile pendiente. -->
       <section class="hero" id="inicio" aria-labelledby="hero-title" data-hero>
         <div class="hero__media">
           <div class="hero__visual" data-hero-visual aria-hidden="true">
@@ -43,10 +43,8 @@
               <span class="hero__fallback-label">VIDEO · EL MOMENTO</span>
             </div>
             <video class="hero__video" autoplay muted loop playsinline preload="none" aria-hidden="true">
-              <!-- Cuando tengas los MP4, movelos a assets/videos/ y descomentá:
-              <source src="assets/videos/el-momento-mobile.mp4" type="video/mp4" media="(max-width: 1023px) and (orientation: portrait)">
-              <source src="assets/videos/el-momento-desktop.mp4" type="video/mp4">
-              -->
+              <source src="assets/videos/el-momento-desktop.mp4?v=fullhd-20261205" type="video/mp4" media="(min-width: 768px)">
+              <!-- Video vertical mobile pendiente: conservar fondo de espera. -->
             </video>
           </div>
 
