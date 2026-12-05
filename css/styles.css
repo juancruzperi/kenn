@@ -789,6 +789,19 @@ a {
   transition-delay: 300ms;
 }
 
+/* Desktop: la foto ocupa el mismo ancho útil que el bloque ANTES (hasta
+   1160px). Conserva la proporción original 3:2: crece en ancho y alto. */
+@media (min-width: 768px) {
+  .experiencia-kenn__inner {
+    width: min(100%, calc(1160px + var(--page-gutter) + var(--page-gutter)));
+  }
+
+  .experiencia-kenn__media {
+    width: 100%;
+    max-width: 1160px;
+  }
+}
+
 @media (max-width: 767px) {
   .experiencia-kenn__inner {
     min-height: 75svh;
