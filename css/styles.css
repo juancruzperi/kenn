@@ -1574,14 +1574,35 @@ a {
   height: 100%;
 }
 
+/* Dos encuadres de la misma celebración: panorámico en desktop y vertical
+   en mobile. El contenedor sigue creciendo de tarjeta a fullscreen. */
 .momento-expand__picture {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
   display: block;
+  opacity: 0;
+  transition: opacity 400ms ease;
 }
 
 .momento-expand__picture img {
   display: block;
   object-fit: cover;
   object-position: center center;
+}
+
+.momento-expand__photo.has-photo .momento-expand__picture {
+  opacity: 1;
+}
+
+.momento-expand__photo.has-photo .momento-expand__placeholder {
+  opacity: 0;
+}
+
+@media (max-width: 767px) and (orientation: portrait) {
+  .momento-expand__picture img {
+    object-position: 50% 50%;
+  }
 }
 
 .momento-expand__placeholder {
