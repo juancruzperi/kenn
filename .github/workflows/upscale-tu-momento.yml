@@ -1,0 +1,49 @@
+name: Actualizar video TU MOMENTO a Full HD
+
+on:
+  push:
+    paths:
+      - '.github/workflows/upscale-tu-momento.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  video-full-hd:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener el sitio
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Convertir el video desktop a 1920 x 1080
+        shell: bash
+        run: |
+          set -euo pipefail
+          input="assets/videos/tu-momento-desktop.mp4"
+          output="assets/videos/tu-momento-desktop-fullhd.tmp.mp4"
+          test -s "$input"
+          ffprobe -v error -show_entries stream=width,height -of csv=p=0 "$input"
+          ffmpeg -hide_banner -loglevel warning -y -i "$input" \
+            -map 0:v:0 \
+            -vf "scale=1920:1080:force_original_aspect_ratio=increase:flags=lanczos,crop=1920:1080,unsharp=3:3:0.55:3:3:0.0,setsar=1" \
+            -c:v libx264 -preset slow -crf 19 -pix_fmt yuv420p -r 30 \
+            -movflags +faststart -an "$output"
+          width=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$output")
+          height=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$output")
+          test "$width" = 1920
+          test "$height" = 1080
+          mv "$output" "$input"
+          ls -lh "$input"
+      - name: Publicar el MP4 en GitHub Pages
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/videos/tu-momento-desktop.mp4
+          if git diff --cached --quiet; then
+            echo "El video ya está actualizado"
+            exit 0
+          fi
+          git commit -m "Actualizar video TU MOMENTO desktop a 1080p"
+          git push
