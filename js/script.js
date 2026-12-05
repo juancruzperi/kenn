@@ -743,6 +743,20 @@ const kennNavigateTo = (() => {
   const stage = section.querySelector('[data-momento-expand-stage]');
   const title = section.querySelector('[data-momento-expand-title]');
   const photo = section.querySelector('[data-momento-expand-photo]');
+
+  // Mantener el placeholder si falta alguna imagen; mostrar la fotografía
+  // cuando el navegador haya cargado correctamente la variante responsive.
+  const photoImg = photo.querySelector('.momento-expand__picture img');
+  if (photoImg) {
+    const showPhoto = () => {
+      if (photoImg.naturalWidth > 0) photo.classList.add('has-photo');
+    };
+    const showFallback = () => photo.classList.remove('has-photo');
+    photoImg.addEventListener('load', showPhoto);
+    photoImg.addEventListener('error', showFallback);
+    if (photoImg.complete) showPhoto();
+  }
+
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reducedMotion || !window.gsap || !window.ScrollTrigger) return;
 
