@@ -467,8 +467,15 @@ a {
     letter-spacing: -0.025em;
   }
 
+  /* En mobile todavía no hay video vertical: mantener visible el fondo
+     de espera y evitar reproducir o mostrar el video horizontal. */
   .tu-momento__video {
+    display: none;
     object-position: 50% 40%;
+  }
+
+  .tu-momento.has-video .tu-momento__fallback {
+    opacity: 1;
   }
 }
 

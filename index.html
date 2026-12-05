@@ -7,7 +7,7 @@
     <title>Kenn</title>
     <link rel="icon" type="image/png" sizes="256x256" href="assets/favicon-kenn-k.png?v=1">
     <link rel="shortcut icon" type="image/x-icon" href="favicon.ico?v=1">
-    <link rel="stylesheet" href="css/styles.css?v=foto-kenn-ancho-antes-20261205-01">
+    <link rel="stylesheet" href="css/styles.css?v=tu-momento-desktop-video-20261205-01">
     <!-- GSAP y ScrollTrigger: zoom del video sincronizado con el scroll. -->
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js" defer></script>
@@ -71,11 +71,8 @@
               <span class="tu-momento__placeholder">VIDEO · TU MOMENTO</span>
             </div>
             <video class="tu-momento__video" autoplay muted loop playsinline preload="none">
-              <!-- Cuando tengas el material backstage, guardalo en assets/videos/
-                   y descomentá las dos fuentes de video:
-              <source src="assets/videos/tu-momento-mobile.mp4" type="video/mp4" media="(max-width: 1023px) and (orientation: portrait)">
-              <source src="assets/videos/tu-momento-desktop.mp4" type="video/mp4">
-              -->
+              <source src="assets/videos/tu-momento-desktop.mp4" type="video/mp4" media="(min-width: 768px)">
+              <!-- Video mobile vertical pendiente: por ahora conserva el fondo de espera. -->
             </video>
           </div>
         </div>
