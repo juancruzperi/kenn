@@ -7,11 +7,11 @@
     <title>Kenn</title>
     <link rel="icon" type="image/png" sizes="256x256" href="assets/favicon-kenn-k.png?v=1">
     <link rel="shortcut icon" type="image/x-icon" href="favicon.ico?v=1">
-    <link rel="stylesheet" href="css/styles.css?v=hero-gradient-desktop-20261205-01">
+    <link rel="stylesheet" href="css/styles.css?v=momento-foto-20261205-01">
     <!-- GSAP y ScrollTrigger: zoom del video sincronizado con el scroll. -->
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js" defer></script>
-    <script src="js/script.js?v=tu-momento-titulo-mas-abajo-20261127-01" defer></script>
+    <script src="js/script.js?v=momento-foto-20261205-01" defer></script>
   </head>
   <body>
     <header class="site-header" data-header>
@@ -396,20 +396,19 @@
         </div>
       </section>
 
-      <!-- SEGUNDO «EL MOMENTO»: una sola fotografía crece hasta fullscreen
-           con el scroll. Esta tarjeta es provisional hasta tener las fotos. -->
+      <!-- SEGUNDO «EL MOMENTO»: foto responsive que crece a pantalla completa con el scroll. -->
       <section class="momento-expand" id="momento-expandido" data-momento-expand aria-labelledby="momento-expand-title">
         <div class="momento-expand__stage" data-momento-expand-stage>
           <h2 class="momento-expand__title" id="momento-expand-title" data-momento-expand-title>EL MOMENTO</h2>
 
-          <div class="momento-expand__photo" data-momento-expand-photo
-               role="img" aria-label="Espacio reservado para la fotografía principal de Kenn">
-            <!-- Cuando estén las fotos, sustituir el div .momento-expand__placeholder por:
+          <div class="momento-expand__photo" data-momento-expand-photo>
             <picture class="momento-expand__picture">
-              <source media="(max-width: 767px) and (orientation: portrait)" srcset="assets/fotos/el-momento-mobile.webp">
-              <img src="assets/fotos/el-momento-desktop.webp" alt="Kenn animando un evento" decoding="async" loading="lazy">
+              <source media="(max-width: 767px) and (orientation: portrait)" srcset="assets/fotos/el-momento-mobile.webp?v=20261205-01" type="image/webp">
+              <img src="assets/fotos/el-momento-desktop.webp?v=20261205-01"
+                   alt="Invitados celebrando juntos entre luces de colores y una lluvia de papelitos"
+                   width="1600" height="900" loading="lazy" decoding="async">
             </picture>
-            Y quitar role y aria-label del contenedor .momento-expand__photo. -->
+            <!-- Respaldo hasta que los archivos de imagen estén disponibles. -->
             <div class="momento-expand__placeholder" aria-hidden="true">
               <span class="momento-expand__placeholder-tag">FOTOGRAFÍA · EL MOMENTO</span>
               <span class="momento-expand__placeholder-info">EXPANSIÓN A PANTALLA COMPLETA</span>
