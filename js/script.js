@@ -258,17 +258,26 @@ const kennNavigateTo = (() => {
     if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) showVideo();
     else video.addEventListener('loadeddata', showVideo, { once: true });
 
-    if (reducedMotion.matches) video.pause();
-    else if ('IntersectionObserver' in window) {
+    const desktop = window.matchMedia('(min-width: 768px)');
+    let inView = !('IntersectionObserver' in window);
+    const updatePlayback = () => {
+      if (desktop.matches && !reducedMotion.matches && !document.hidden && inView) {
+        video.play().catch(() => { /* Autoplay puede ser restringido por el navegador. */ });
+      } else {
+        video.pause();
+      }
+    };
+    if ('IntersectionObserver' in window) {
       const observer = new IntersectionObserver(entries => {
-        if (entries[0].isIntersecting) {
-          video.play().catch(() => { /* Autoplay puede ser restringido por el navegador. */ });
-        } else {
-          video.pause();
-        }
-      }, { threshold: 0.05 });
+        inView = entries[0].isIntersecting && entries[0].intersectionRatio > 0;
+        updatePlayback();
+      }, { threshold: [0, 0.05] });
       observer.observe(hero.querySelector('.hero__media'));
     }
+    document.addEventListener('visibilitychange', updatePlayback);
+    desktop.addEventListener('change', updatePlayback);
+    reducedMotion.addEventListener('change', updatePlayback);
+    updatePlayback();
   }
 
   // Con movimiento reducido, evitamos tanto la reproducción como el zoom.
@@ -319,25 +328,55 @@ const kennNavigateTo = (() => {
   const reveal = section.querySelector('[data-tu-momento-reveal]');
   const video = section.querySelector('.tu-momento__video');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const hasVideo = video.hasAttribute('src') || Boolean(video.querySelector('source[src]'));
+  const source = video.querySelector('source[data-src], source[src]');
+  const desktop = window.matchMedia('(min-width: 768px)');
 
-  if (hasVideo) {
-    const showVideo = () => section.classList.add('has-video');
-    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) showVideo();
-    else video.addEventListener('loadeddata', showVideo, { once: true });
+  if (source) {
+    const showVideo = () => {
+      if (desktop.matches && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+        section.classList.add('has-video');
+      }
+    };
+    video.addEventListener('loadeddata', showVideo);
+    showVideo();
 
-    if (reducedMotion.matches) {
-      video.pause();
-    } else if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver(entries => {
-        if (entries[0].isIntersecting) {
-          video.play().catch(() => { /* Reproducción automática no permitida. */ });
-        } else {
-          video.pause();
+    // El Hero tiene prioridad al entrar al sitio. Este MP4 se solicita
+    // recién cuando su sección comienza a entrar en pantalla.
+    let inView = !('IntersectionObserver' in window);
+    const updatePlayback = () => {
+      if (!desktop.matches) {
+        video.pause();
+        if (source.hasAttribute('data-src') && source.hasAttribute('src')) {
+          source.removeAttribute('src');
+          video.preload = 'none';
+          video.load();
+          section.classList.remove('has-video');
         }
-      }, { threshold: 0.05 });
+        return;
+      }
+      if (reducedMotion.matches || document.hidden || !inView) {
+        video.pause();
+        return;
+      }
+      if (source.hasAttribute('data-src') && !source.hasAttribute('src')) {
+        source.setAttribute('src', source.dataset.src);
+        video.preload = 'auto';
+        video.load();
+      }
+      video.play().catch(() => { /* Autoplay puede ser restringido por el navegador. */ });
+    };
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries => {
+        inView = entries[0].isIntersecting && entries[0].intersectionRatio > 0;
+        updatePlayback();
+      }, { threshold: [0, 0.02] });
       observer.observe(section.querySelector('.tu-momento__media'));
     }
+    document.addEventListener('visibilitychange', updatePlayback);
+    desktop.addEventListener('change', updatePlayback);
+    reducedMotion.addEventListener('change', updatePlayback);
+    updatePlayback();
   }
 
   section.classList.add('is-animated');
