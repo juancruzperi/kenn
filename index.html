@@ -11,7 +11,7 @@
     <!-- GSAP y ScrollTrigger: zoom del video sincronizado con el scroll. -->
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js" defer></script>
-    <script src="js/script.js?v=video-web-20261216" defer></script>
+    <script src="js/script.js?v=hero-mobile-20261216" defer></script>
   </head>
   <body>
     <header class="site-header" data-header>
@@ -35,7 +35,7 @@
     </nav>
 
     <main id="contenido">
-      <!-- HERO / EL MOMENTO: video Full HD para desktop; mobile pendiente. -->
+      <!-- HERO / EL MOMENTO: una variante de video optimizada para cada tamaño de pantalla. -->
       <section class="hero" id="inicio" aria-labelledby="hero-title" data-hero>
         <div class="hero__media">
           <div class="hero__visual" data-hero-visual aria-hidden="true">
@@ -43,8 +43,8 @@
               <span class="hero__fallback-label">VIDEO · EL MOMENTO</span>
             </div>
             <video class="hero__video" autoplay muted loop playsinline preload="none" aria-hidden="true">
-              <source src="assets/videos/el-momento-desktop.mp4?v=web-20261216" type="video/mp4" media="(min-width: 768px)">
-              <!-- Video vertical mobile pendiente: conservar fondo de espera. -->
+              <source src="assets/videos/el-momento-desktop.mp4?v=web-20261216" type="video/mp4" media="(min-width: 768px)" data-hero-variant="desktop">
+              <source src="assets/videos/el-momento-mobile.mp4?v=web-20261216" type="video/mp4" media="(max-width: 767.98px)" data-hero-variant="mobile">
             </video>
           </div>
 

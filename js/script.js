@@ -251,17 +251,44 @@ const kennNavigateTo = (() => {
   const video = hero.querySelector('.hero__video');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  // Cuando se incorporen los MP4, el primer fotograma reemplazará al fondo de reserva.
-  const hasSource = video.hasAttribute('src') || Boolean(video.querySelector('source[src]'));
-  if (hasSource) {
-    const showVideo = () => hero.classList.add('has-video');
-    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) showVideo();
-    else video.addEventListener('loadeddata', showVideo, { once: true });
+  // El navegador descubre desde el HTML la variante correspondiente.
+  // Al cruzar el breakpoint elegimos explícitamente el nuevo archivo.
+  const desktop = window.matchMedia('(min-width: 768px)');
+  const preferredSource = () => video.querySelector(
+    desktop.matches ? '[data-hero-variant="desktop"]' : '[data-hero-variant="mobile"]'
+  );
+  if (preferredSource()) {
+    const showVideo = () => {
+      const source = preferredSource();
+      if (source && video.currentSrc === source.src &&
+          video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+        hero.classList.add('has-video');
+      }
+    };
+    const selectVariant = (force = false) => {
+      const source = preferredSource();
+      if (source && (force || (video.currentSrc && video.currentSrc !== source.src)) &&
+          video.src !== source.src) {
+        hero.classList.remove('has-video');
+        video.src = source.src;
+      }
+    };
+    // Si un navegador antiguo ignora media en <source>, corregimos la
+    // selección al recibir metadata, antes de mostrar el fotograma.
+    video.addEventListener('loadedmetadata', () => {
+      selectVariant();
+      updatePlayback();
+    });
+    video.addEventListener('loadeddata', showVideo);
+    video.addEventListener('emptied', () => hero.classList.remove('has-video'));
+    selectVariant();
+    showVideo();
 
-    const desktop = window.matchMedia('(min-width: 768px)');
+    // La reproducción queda a cargo del observador tras la carga inicial.
+    video.autoplay = false;
     let inView = !('IntersectionObserver' in window);
     const updatePlayback = () => {
-      if (desktop.matches && !reducedMotion.matches && !document.hidden && inView) {
+      if (!reducedMotion.matches && !document.hidden && inView) {
         video.play().catch(() => { /* Autoplay puede ser restringido por el navegador. */ });
       } else {
         video.pause();
@@ -275,7 +302,10 @@ const kennNavigateTo = (() => {
       observer.observe(hero.querySelector('.hero__media'));
     }
     document.addEventListener('visibilitychange', updatePlayback);
-    desktop.addEventListener('change', updatePlayback);
+    desktop.addEventListener('change', () => {
+      selectVariant(true);
+      updatePlayback();
+    });
     reducedMotion.addEventListener('change', updatePlayback);
     updatePlayback();
   }
