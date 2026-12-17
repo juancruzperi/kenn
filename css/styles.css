@@ -271,6 +271,32 @@ a {
 }
 
 @media (max-width: 767px) {
+  /* Safari/iOS puede dejar una línea subpíxel en el límite de un video
+     con máscara y transform. El recorte independiente cae dentro de
+     una cola ya transparente, sin alterar la altura ni el encuadre. */
+  .hero__media {
+    -webkit-clip-path: inset(0 0 3px 0);
+    clip-path: inset(0 0 3px 0);
+  }
+
+  .hero__dissolve {
+    --hero-dissolve-mask: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 58%,
+      rgba(0, 0, 0, .84) 70%,
+      rgba(0, 0, 0, .62) 80%,
+      rgba(0, 0, 0, .35) 90%,
+      rgba(0, 0, 0, .08) 97%,
+      transparent 98.5%,
+      transparent 100%
+    );
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+
   .hero__title {
     font-size: var(--title-display-mobile);
     letter-spacing: -0.025em;
@@ -507,6 +533,35 @@ a {
 }
 
 @media (max-width: 767px) {
+  /* Protegemos también el borde que comparte TU MOMENTO. Opacidad y
+     visibilidad impiden que Safari pinte el video oculto al inicio. */
+  .tu-momento__media {
+    visibility: hidden;
+    --tu-dissolve-mask: linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 1.5%,
+      rgba(0, 0, 0, .12) 4%,
+      rgba(0, 0, 0, .45) 9%,
+      rgba(0, 0, 0, .80) 16%,
+      #000 25%,
+      #000 100%
+    );
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+
+  .tu-momento.is-video-visible .tu-momento__media {
+    visibility: visible;
+  }
+
+  .tu-momento__reveal {
+    -webkit-clip-path: inset(3px 0 0 0);
+    clip-path: inset(3px 0 0 0);
+  }
+
   .tu-momento__title {
     font-size: var(--title-display-mobile);
     letter-spacing: -0.025em;
