@@ -422,6 +422,8 @@ a {
   height: 88svh;
   overflow: hidden;
   background: transparent;
+  /* En el primer pantallazo queda oculto aunque esté precargado. */
+  opacity: 0;
   /* La máscara inversa revela el humo real; el título queda fuera. */
   --tu-dissolve-mask: linear-gradient(
     to bottom,
@@ -435,6 +437,11 @@ a {
   -webkit-mask-image: var(--tu-dissolve-mask);
   mask-image: var(--tu-dissolve-mask);
   mask-mode: alpha;
+}
+
+/* Al iniciar el scroll aparece toda la superficie de una vez. */
+.tu-momento.is-video-visible .tu-momento__media {
+  opacity: 1;
 }
 
 .tu-momento__reveal {

@@ -356,6 +356,19 @@ const kennNavigateTo = (() => {
     desktop.matches ? '[data-tu-variant="desktop"]' : '[data-tu-variant="mobile"]'
   );
 
+  // Interruptor binario: en el inicio absoluto no se ve TU MOMENTO;
+  // al desplazarse, se muestra completo, sin animar su opacidad ni su altura.
+  let revealed = window.scrollY > 0;
+  section.classList.toggle('is-video-visible', revealed);
+  let updatePlayback = () => {};
+  const syncVideoVisibility = () => {
+    const next = window.scrollY > 0;
+    if (next === revealed) return;
+    revealed = next;
+    section.classList.toggle('is-video-visible', revealed);
+    updatePlayback();
+  };
+
   if (preferredSource()) {
     const showVideo = () => {
       const path = preferredSource()?.dataset.src;
@@ -371,8 +384,7 @@ const kennNavigateTo = (() => {
     // Preparamos el formato correcto desde que la sección entra en pantalla,
     // pero evitamos reproducir dos videos al cargar la página.
     let inView = !('IntersectionObserver' in window);
-    let shouldPlay = inView;
-    const updatePlayback = () => {
+    updatePlayback = () => {
       const path = preferredSource()?.dataset.src;
       const current = video.getAttribute('src');
       if (current && current !== path) {
@@ -391,7 +403,7 @@ const kennNavigateTo = (() => {
         video.preload = 'auto';
         video.src = path;
       }
-      if (shouldPlay) {
+      if (revealed) {
         video.play().catch(() => { /* Autoplay puede ser restringido por el navegador. */ });
       } else {
         video.pause();
@@ -402,12 +414,9 @@ const kennNavigateTo = (() => {
       const observer = new IntersectionObserver(entries => {
         const entry = entries[0];
         inView = entry.isIntersecting && entry.intersectionRatio > 0;
-        // El primer fotograma puede estar listo antes de desplazarse.
-        // La reproducción comienza cuando el usuario entra en el video.
-        shouldPlay = inView && (entry.intersectionRatio >= 0.18 ||
-          entry.boundingClientRect.top < 0);
+        // Precarga incluso mientras permanece oculto al inicio.
         updatePlayback();
-      }, { threshold: [0, 0.02, 0.18] });
+      }, { threshold: [0, 0.02] });
       observer.observe(section.querySelector('.tu-momento__media'));
     }
     document.addEventListener('visibilitychange', updatePlayback);
@@ -416,6 +425,8 @@ const kennNavigateTo = (() => {
     updatePlayback();
   }
 
+  window.addEventListener('scroll', syncVideoVisibility, { passive: true });
+  window.addEventListener('pageshow', syncVideoVisibility);
   section.classList.add('is-animated');
 
   // El título parte del borde compartido y baja levemente sobre el video.
@@ -446,7 +457,7 @@ const kennNavigateTo = (() => {
       },
     });
 
-    // Solo se anima el título; el video permanece completamente visible.
+    // Solo se anima el título; el video se muestra completo al iniciar el scroll.
     timeline.fromTo(title,
       { y: 0 },
       { y: getTitleTravel, duration: 1, ease: 'none' }, 0);
