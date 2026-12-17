@@ -286,7 +286,7 @@ a {
   align-items: center;
   gap: 0.4rem;
   padding: 0.4rem 0.85rem;
-  color: var(--color-white);
+  color: rgba(255, 255, 255, .78);
   text-decoration: none;
   text-align: center;
   white-space: nowrap;
@@ -320,7 +320,7 @@ a {
 }
 
 @keyframes kenn-scroll-chevron {
-  0%, 100% { transform: translateY(0) rotate(45deg); opacity: .55; }
+  0%, 100% { transform: translateY(0) rotate(45deg); opacity: .68; }
   48% { transform: translateY(4px) rotate(45deg); opacity: 1; }
 }
 
@@ -348,6 +348,13 @@ a {
   }
 
   .hero__scroll-cue {
+    /* La primera línea comienza cerca del 92% del viewport, no su centro.
+       Reservamos al menos 53px para las flechas incluso en pantallas bajas. */
+    top: min(92vh, calc(100vh - 3.35rem));
+    top: min(92svh, calc(100svh - 3.35rem));
+    transform: translateX(-50%);
+    padding-block: 0;
+    gap: .3rem;
     font-size: 0.81rem;
     letter-spacing: 0.035em;
   }
@@ -440,6 +447,7 @@ a {
   .hero__scroll-cue {
     top: 86vh;
     top: 86svh;
+    transform: translate(-50%, -50%);
     gap: .25rem;
     padding-block: .2rem;
   }
