@@ -1007,8 +1007,8 @@ const kennNavigateTo = (() => {
   'use strict';
   const CONTACTOS_KENN = {
     whatsapp: 'https://wa.me/5492346415996',
-    instagram: 'https://www.instagram.com/kenn__ofc/?hl=es',
-    email: '',
+    instagram: 'https://www.instagram.com/kenn_org?evlk=N3c0czdhanhkeHJh',
+    email: 'mailto:estebanarcece105@gmail.com',
   };
   const footer = document.querySelector('.footer-kenn');
   if (!footer) return;

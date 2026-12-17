@@ -270,18 +270,53 @@ a {
   to { opacity: 1; transform: translateY(0); }
 }
 
-@media (max-width: 767px) {
-  /* Chrome/Android y Safari/iOS: la máscara se aplica al propio
-     video, no a un ancestro del plano de video acelerado. Así su
-     superficie termina antes de la unión entre las secciones. */
-  .hero__media {
-    -webkit-clip-path: inset(0 0 3px 0);
-    clip-path: inset(0 0 3px 0);
-  }
+.mobile-video-edge {
+  display: none;
+}
 
+@media (max-width: 767px) {
+  /* La superficie de video no llega físicamente a la unión.
+     Compensamos la altura interna para conservar encuadre y zoom. */
   .hero__dissolve {
+    inset: 0 0 5%;
     -webkit-mask-image: none;
     mask-image: none;
+  }
+
+  .hero__visual,
+  .hero__shade {
+    bottom: auto;
+    height: 105.2631579%;
+  }
+
+  /* Capa de seguridad independiente del video acelerado. La textura
+     es la misma del fondo ambiental, alineada al viewport y animada
+     con los mismos parámetros. No ocupa espacio en el documento. */
+  .mobile-video-edge {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+    background-color: var(--color-navy);
+    -webkit-clip-path: inset(0);
+    clip-path: inset(0);
+    -webkit-mask-image: var(--mobile-edge-mask);
+    mask-image: var(--mobile-edge-mask);
+    mask-mode: alpha;
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+
+  .hero__media > .mobile-video-edge {
+    inset: auto 0 0;
+    height: 12%;
+    --mobile-edge-mask: linear-gradient(
+      to bottom, transparent 0%, #000 37.5%, #000 100%
+    );
   }
 
   .hero__video,
@@ -546,8 +581,8 @@ a {
 }
 
 @media (max-width: 767px) {
-  /* La misma protección en la entrada de TU MOMENTO. Conservamos
-     su visibilidad binaria para no mostrarlo antes del scroll. */
+  /* También separamos físicamente el borde de TU MOMENTO.
+     Su visibilidad sigue siendo binaria al iniciar el scroll. */
   .tu-momento__media {
     visibility: hidden;
     -webkit-mask-image: none;
@@ -558,8 +593,15 @@ a {
     visibility: visible;
   }
 
+  .tu-momento__reveal {
+    top: 2%;
+  }
+
   .tu-momento__video,
   .tu-momento__fallback {
+    top: -2.0408163%;
+    bottom: auto;
+    height: 102.0408163%;
     --tu-mobile-mask: linear-gradient(
       to bottom,
       transparent 0%,
@@ -579,6 +621,14 @@ a {
     mask-repeat: no-repeat;
     -webkit-clip-path: inset(1.5% 0 0 0);
     clip-path: inset(1.5% 0 0 0);
+  }
+
+  .tu-momento__media > .mobile-video-edge {
+    inset: 0 0 auto;
+    height: 7%;
+    --mobile-edge-mask: linear-gradient(
+      to bottom, #000 0%, #000 42.857%, transparent 100%
+    );
   }
 
   .tu-momento__title {
@@ -3172,7 +3222,8 @@ a {
    Misma imagen, ligeramente más visible (.80) y con movimiento
    un poco más rápido. Un solo plano animado con transform, sin
    descargar más recursos ni ejecutar JavaScript. */
-body::before {
+body::before,
+.mobile-video-edge::before {
   content: '';
   position: fixed;
   inset: -8%;
@@ -3221,13 +3272,15 @@ body > main {
 }
 
 @media (max-width: 767px) and (orientation: portrait) {
-  body::before {
+  body::before,
+  .mobile-video-edge::before {
     background-size: 140% 100%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body::before {
+  body::before,
+  .mobile-video-edge::before {
     animation: none;
     transform: none;
   }
