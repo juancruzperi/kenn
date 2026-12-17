@@ -339,15 +339,9 @@ a {
 }
 
 @media (max-width: 767px) {
-  /* El video llega más abajo sin estirarse. El pequeño espacio posterior
-     es real, no un cambio de opacidad al primer gesto. Con lvh también
-     dejamos el segundo video fuera cuando se retraen las barras móviles. */
-  .hero {
-    min-height: 106vh;
-    min-height: 106svh;
-    min-height: max(106svh, 100lvh);
-  }
-
+  /* Igualamos el alto del hero al de su video (100svh). Quitamos
+     la reserva extra de lvh/106svh, sin solapar las superficies:
+     TU MOMENTO sigue por debajo del primer pantallazo. */
   .hero__media {
     height: 100vh;
     height: 100svh;
@@ -717,6 +711,12 @@ a {
     );
   }
 
+  /* Desplazar la base del título sin alterar su animación por scroll. */
+  .tu-momento__intro {
+    top: clamp(2.5rem, 7.5vh, 3.75rem);
+    top: clamp(2.5rem, 7.5svh, 3.75rem);
+  }
+
   .tu-momento__title {
     font-size: var(--title-display-mobile);
     letter-spacing: -0.025em;
@@ -731,6 +731,13 @@ a {
 @media (max-height: 480px) and (orientation: landscape) {
   .tu-momento__title {
     font-size: clamp(1.55rem, 4.5vw, 2.75rem);
+  }
+}
+
+@media (max-width: 767px) and (max-height: 480px) and (orientation: landscape) {
+  .tu-momento__intro {
+    top: clamp(.75rem, 4vh, 1.5rem);
+    top: clamp(.75rem, 4svh, 1.5rem);
   }
 }
 
