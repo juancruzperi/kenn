@@ -814,7 +814,7 @@ const kennNavigateTo = (() => {
 })();
 
 
-// Segundo EL MOMENTO: fotografía que crece hasta ocupar la pantalla.
+// Segundo EL MOMENTO: ventana que revela una fotografía de tamaño fullscreen.
 // La animación es reversible, suavizada y no depende de fotografías reales.
 (() => {
   'use strict';
@@ -828,7 +828,8 @@ const kennNavigateTo = (() => {
 
   // Mantener el placeholder si falta alguna imagen; mostrar la fotografía
   // cuando el navegador haya cargado correctamente la variante responsive.
-  const photoImg = photo.querySelector('.momento-expand__picture img');
+  const picture = photo.querySelector('.momento-expand__picture');
+  const photoImg = picture?.querySelector('img');
   if (photoImg) {
     const showPhoto = () => {
       if (photoImg.naturalWidth > 0) photo.classList.add('has-photo');
@@ -874,19 +875,39 @@ const kennNavigateTo = (() => {
     const exit = smoothstep((progress - 0.24) / 0.36);
     const expand = smoothstep((progress - 0.15) / 0.69);
 
+    // Medimos la escena una vez por render, antes de cambiar los estilos.
+    const stageWidth = stage.clientWidth;
+    const stageHeight = stage.clientHeight;
+
     // Presentación y desaparición del título (Fade Up -> Fade Out).
     title.style.opacity = String(enter * (1 - exit));
     title.style.transform = 'translate3d(-50%, ' +
       (30 * (1 - enter) - 45 * exit).toFixed(2) + 'px, 0)';
 
-    const width = initial.width + (stage.clientWidth - initial.width) * expand;
-    const height = initial.height + (stage.clientHeight - initial.height) * expand;
-    photo.style.width = width.toFixed(2) + 'px';
-    photo.style.height = height.toFixed(2) + 'px';
-    // Conserva el margen con el título al iniciar y acaba centrada en fullscreen.
-    photo.style.top = (initialTopPercent + (50 - initialTopPercent) * expand).toFixed(2) + '%';
+    const width = Number((initial.width + (stageWidth - initial.width) * expand).toFixed(2));
+    const height = Number((initial.height + (stageHeight - initial.height) * expand).toFixed(2));
+    const topPercent = Number((initialTopPercent + (50 - initialTopPercent) * expand).toFixed(2));
+
+    // Solo el marco cambia de tamaño. Su posición también evoluciona desde
+    // debajo del título hasta quedar centrado a pantalla completa.
+    photo.style.width = width + 'px';
+    photo.style.height = height + 'px';
+    photo.style.top = topPercent + '%';
     photo.style.borderRadius = (7 * (1 - expand)).toFixed(2) + 'px';
-    photo.style.borderColor = 'rgba(255, 255, 255, ' + (0.20 * (1 - expand)).toFixed(3) + ')';
+    photo.style.setProperty('--momento-frame-color',
+      'rgba(255, 255, 255, ' + (0.20 * (1 - expand)).toFixed(3) + ')');
+
+    if (picture) {
+      // La imagen tiene exactamente el tamaño y encuadre del final.
+      // Compensamos la posición del marco para que cada píxel de la foto
+      // permanezca en el mismo lugar de la escena durante toda la expansión.
+      const left = (stageWidth - width) / 2;
+      const top = stageHeight * topPercent / 100 - height / 2;
+      picture.style.width = stageWidth + 'px';
+      picture.style.height = stageHeight + 'px';
+      picture.style.transform = 'translate3d(' +
+        (-left).toFixed(3) + 'px, ' + (-top).toFixed(3) + 'px, 0)';
+    }
   };
 
   section.classList.add('is-enhanced');

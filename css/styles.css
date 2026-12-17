@@ -1542,7 +1542,8 @@ a {
 
 
 /* SEGUNDO «EL MOMENTO» ---------------------------------------------------
-   Una sola fotografía empieza enmarcada y se expande hasta fullscreen.
+   La fotografía tiene tamaño fullscreen desde el comienzo. Una ventana
+   se expande sobre ella y revela progresivamente toda la imagen.
    La escena queda fija mientras progresa el scroll; el título se revela
    desde abajo y se desvanece cuando comienza la expansión.
    Sin GSAP: se conserva una composición estática y accesible.
@@ -1606,7 +1607,8 @@ a {
 }
 
 /* Dos encuadres de la misma celebración: panorámico en desktop y vertical
-   en mobile. El contenedor sigue creciendo de tarjeta a fullscreen. */
+   en mobile. Con animación, la foto conserva el tamaño final y el
+   contenedor funciona como una ventana de revelación. */
 .momento-expand__picture {
   position: absolute;
   inset: 0;
@@ -1673,7 +1675,25 @@ a {
 }
 
 .momento-expand.is-enhanced .momento-expand__photo {
+  /* El borde se dibuja encima sin reducir el área visible de la imagen. */
+  border: 0;
   will-change: width, height, top, border-radius;
+}
+
+.momento-expand.is-enhanced .momento-expand__photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: 1px solid var(--momento-frame-color, rgba(255, 255, 255, .20));
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.momento-expand.is-enhanced .momento-expand__picture {
+  /* JS fija el tamaño al de la escena y compensa el movimiento del marco. */
+  inset: 0 auto auto 0;
+  will-change: transform;
 }
 
 @media (max-width: 767px) {
@@ -1718,7 +1738,8 @@ a {
 
 @media (prefers-reduced-motion: reduce) {
   .momento-expand.is-enhanced .momento-expand__photo,
-  .momento-expand.is-enhanced .momento-expand__title {
+  .momento-expand.is-enhanced .momento-expand__title,
+  .momento-expand.is-enhanced .momento-expand__picture {
     will-change: auto;
   }
 }
