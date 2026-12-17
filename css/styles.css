@@ -138,8 +138,8 @@ a {
 .menu-toggle[aria-expanded="true"] span span:last-child { transform: rotate(-45deg); }
 
 /* Hero «EL MOMENTO» -----------------------------------------------------
-   Video: 88 % del alto visible. La introducción de TU MOMENTO
-   aporta el 12 % restante, sin duplicar espacios.
+   Video: 88 % del alto visible, con disolución hacia TU MOMENTO
+   sobre el fondo ambiental continuo.
 ------------------------------------------------------------------------ */
 .hero {
   position: relative;
@@ -375,9 +375,9 @@ a {
 }
 
 /* TU MOMENTO: aparición del video backstage por scroll -------------------
-   El título comienza en una franja de 12svh. Al descender,
-   se integra en el video de 88svh que se revela de arriba hacia abajo.
-   No se aplica zoom a este segundo video.
+   El título se superpone al video, sin reservar una franja vacía.
+   El borde superior se funde con el fondo ambiental de EL MOMENTO.
+   No se aplica zoom a este segundo video de 88svh.
 ------------------------------------------------------------------------ */
 .tu-momento {
   position: relative;
@@ -386,13 +386,12 @@ a {
 }
 
 .tu-momento__intro {
-  position: relative;
+  position: absolute;
+  inset: 0 0 auto;
   z-index: 3;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 12vh;
-  min-height: 12svh;
   padding-inline: var(--page-gutter);
   pointer-events: none;
 }
@@ -422,7 +421,20 @@ a {
   height: 88vh;
   height: 88svh;
   overflow: hidden;
-  background: var(--color-navy);
+  background: transparent;
+  /* La máscara inversa revela el humo real; el título queda fuera. */
+  --tu-dissolve-mask: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, .12) 4%,
+    rgba(0, 0, 0, .45) 9%,
+    rgba(0, 0, 0, .80) 16%,
+    #000 25%,
+    #000 100%
+  );
+  -webkit-mask-image: var(--tu-dissolve-mask);
+  mask-image: var(--tu-dissolve-mask);
+  mask-mode: alpha;
 }
 
 .tu-momento__reveal {
@@ -510,7 +522,7 @@ a {
 }
 
 
-/* Las proporciones 88% + 12% se comparten en desktop y mobile. */
+/* Ambos videos conservan su altura de 88svh en desktop y mobile. */
 
 /* CARRUSEL CARACOL: sin JavaScript avanzado conserva un diseño en grilla. */
 .sr-only {
@@ -3053,9 +3065,9 @@ a {
 }
 
 /* FONDO AMBIENTAL · HUMO AZUL EN MOVIMIENTO SUAVE
-   Misma imagen y opacidad aprobadas (.70). Un solo plano animado
-   con transform: sin descargar más recursos ni ejecutar JavaScript.
-   El movimiento es lento pero perceptible y no afecta ScrollTrigger. */
+   Misma imagen, ligeramente más visible (.80) y con movimiento
+   un poco más rápido. Un solo plano animado con transform, sin
+   descargar más recursos ni ejecutar JavaScript. */
 body::before {
   content: '';
   position: fixed;
@@ -3068,9 +3080,9 @@ body::before {
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
-  opacity: .70;
+  opacity: .80;
   transform: translate3d(-3%, -.7%, 0) scale(1.08);
-  animation: kenn-humo-flotar 15s ease-in-out infinite alternate;
+  animation: kenn-humo-flotar 12s ease-in-out infinite alternate;
 }
 
 @keyframes kenn-humo-flotar {

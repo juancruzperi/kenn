@@ -348,7 +348,6 @@ const kennNavigateTo = (() => {
   const section = document.querySelector('[data-tu-momento]');
   if (!section) return;
 
-  const intro = section.querySelector('.tu-momento__intro');
   const title = section.querySelector('[data-tu-momento-title]');
   const reveal = section.querySelector('[data-tu-momento-reveal]');
   const video = section.querySelector('.tu-momento__video');
@@ -397,9 +396,13 @@ const kennNavigateTo = (() => {
 
     if ('IntersectionObserver' in window) {
       const observer = new IntersectionObserver(entries => {
-        inView = entries[0].isIntersecting && entries[0].intersectionRatio > 0;
+        const entry = entries[0];
+        // La sección ahora entra ligeramente en el primer viewport, pero
+        // todavía está oculta. Evitamos iniciar otra descarga hasta el scroll.
+        inView = entry.isIntersecting && (entry.intersectionRatio >= 0.18 ||
+          (entry.intersectionRatio > 0 && video.hasAttribute('src')));
         updatePlayback();
-      }, { threshold: [0, 0.02] });
+      }, { threshold: [0, 0.02, 0.18] });
       observer.observe(section.querySelector('.tu-momento__media'));
     }
     document.addEventListener('visibilitychange', updatePlayback);
@@ -410,9 +413,8 @@ const kennNavigateTo = (() => {
 
   section.classList.add('is-animated');
 
-  // Bajamos levemente el título dentro del video para que respire
-  // (sin alterar la franja 12svh ni el video 88svh).
-  const getTitleTravel = () => intro.offsetHeight + Math.min(window.innerHeight * 0.045, 42);
+  // El título parte del borde compartido y baja levemente sobre el video.
+  const getTitleTravel = () => Math.min(window.innerHeight * 0.045, 42);
 
   // Sin animación para quienes prefieren movimiento reducido:
   // el título se muestra al desplazarse, sin efectos de transición.
