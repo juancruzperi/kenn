@@ -3138,11 +3138,14 @@ a {
     font-size: clamp(2.6rem, 12vw, 4.5rem);
     letter-spacing: -.065em;
   }
+  /* Más presencia editorial en mobile, con salto de línea natural
+     para las frases largas en pantallas estrechas. Conserva el centro
+     y la jerarquía mayor de la frase de cierre. */
   .fase-despues__frase {
-    font-size: clamp(1.35rem, 5.4vw, 2.2rem);
+    font-size: clamp(1.75rem, 8vw, 3rem);
   }
   .fase-despues__frase--ultima {
-    font-size: clamp(1.8rem, 6.2vw, 2.65rem);
+    font-size: clamp(2.15rem, 9.5vw, 3.4rem);
   }
   .fase-despues__testimonios {
     grid-template-columns: repeat(2, minmax(0, 1fr));
