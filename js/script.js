@@ -240,7 +240,7 @@ const kennNavigateTo = (() => {
 
 
 // Hero «EL MOMENTO»: zoom reversible con GSAP/ScrollTrigger.
-// Sin videos definitivos, conserva un fondo de reserva sin pedir archivos inexistentes.
+// Selecciona el video responsive y conserva el fondo de reserva hasta que esté listo.
 (() => {
   'use strict';
 
@@ -251,13 +251,16 @@ const kennNavigateTo = (() => {
   const video = hero.querySelector('.hero__video');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  // El Hero conserva solo el video de escritorio hasta recibir el vertical.
-  const source = video.querySelector('[data-hero-variant="desktop"]');
+  // Elegimos una sola fuente para no descargar las dos variantes.
   const desktop = window.matchMedia('(min-width: 768px)');
-  if (source) {
-    const desktopURL = source.getAttribute('src');
+  const preferredSource = () => video.querySelector(
+    desktop.matches ? '[data-hero-variant="desktop"]' : '[data-hero-variant="mobile"]'
+  );
+  if (preferredSource()) {
     const showVideo = () => {
-      if (desktop.matches && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+      const path = preferredSource()?.dataset.src;
+      if (path && video.currentSrc === new URL(path, document.baseURI).href &&
+          video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
         hero.classList.add('has-video');
       }
     };
@@ -265,30 +268,27 @@ const kennNavigateTo = (() => {
     video.addEventListener('emptied', () => hero.classList.remove('has-video'));
     showVideo();
 
-    // En desktop el navegador puede empezar a cargar el Hero desde el HTML.
-    // En mobile retiramos la fuente para no descargar ni reproducir el MP4 horizontal.
-    video.autoplay = false;
+    // Conservamos la pausa fuera de pantalla y al ocultar la pestaña.
+    // Al cambiar de orientación/ancho se sustituye la fuente anterior.
     let inView = !('IntersectionObserver' in window);
     const updatePlayback = () => {
-      if (!desktop.matches) {
+      const path = preferredSource()?.dataset.src;
+      const current = video.getAttribute('src');
+      if (current && current !== path) {
         video.pause();
-        if (source.hasAttribute('src') || video.hasAttribute('src')) {
-          source.removeAttribute('src');
-          video.removeAttribute('src');
-          video.preload = 'none';
-          video.load();
-          hero.classList.remove('has-video');
-        }
-        return;
-      }
-      if (reducedMotion.matches || document.hidden || !inView) {
-        video.pause();
-        return;
-      }
-      if (!source.hasAttribute('src') && desktopURL) {
-        source.setAttribute('src', desktopURL);
-        video.preload = 'auto';
+        video.removeAttribute('src');
+        video.preload = 'none';
         video.load();
+        hero.classList.remove('has-video');
+      }
+      if (!path || reducedMotion.matches || document.hidden || !inView) {
+        video.pause();
+        return;
+      }
+      if (video.getAttribute('src') !== path) {
+        hero.classList.remove('has-video');
+        video.preload = 'auto';
+        video.src = path;
       }
       video.play().catch(() => { /* Autoplay puede ser restringido por el navegador. */ });
     };
