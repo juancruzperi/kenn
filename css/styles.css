@@ -143,7 +143,7 @@ a {
 ------------------------------------------------------------------------ */
 .hero {
   position: relative;
-  background: var(--color-navy);
+  background: transparent;
   isolation: isolate;
 }
 
@@ -152,7 +152,28 @@ a {
   height: 88vh; /* Compatibilidad para navegadores anteriores a svh. */
   height: 88svh;
   overflow: hidden;
-  background: var(--color-navy);
+  background: transparent;
+}
+
+/* La transparencia deja ver el humo ambiental real de la página.
+   La máscara queda fija al contenedor: el zoom solo mueve el video. */
+.hero__dissolve {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  --hero-dissolve-mask: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 58%,
+    rgba(0, 0, 0, .84) 70%,
+    rgba(0, 0, 0, .62) 80%,
+    rgba(0, 0, 0, .35) 90%,
+    rgba(0, 0, 0, .08) 97%,
+    transparent 100%
+  );
+  -webkit-mask-image: var(--hero-dissolve-mask);
+  mask-image: var(--hero-dissolve-mask);
+  mask-mode: alpha;
 }
 
 .hero__visual {
@@ -212,17 +233,12 @@ a {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  /* Fundido gradual del video EL MOMENTO al azul marino de la sección siguiente. */
+  /* Sombra superior para la legibilidad del título. El extremo inferior
+     se funde por transparencia en .hero__dissolve, sin teñir el video. */
   background: linear-gradient(
     to bottom,
     rgba(4, 8, 47, 0.18) 0%,
-    rgba(4, 8, 47, 0) 25%,
-    rgba(4, 8, 47, 0) 58%,
-    rgba(4, 8, 47, 0.16) 70%,
-    rgba(4, 8, 47, 0.38) 80%,
-    rgba(4, 8, 47, 0.65) 90%,
-    rgba(4, 8, 47, 0.92) 97%,
-    var(--color-navy) 100%
+    rgba(4, 8, 47, 0) 25%
   );
 }
 

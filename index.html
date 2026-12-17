@@ -7,7 +7,7 @@
     <title>Kenn</title>
     <link rel="icon" type="image/png" sizes="256x256" href="assets/favicon-kenn-k.png?v=1">
     <link rel="shortcut icon" type="image/x-icon" href="favicon.ico?v=1">
-    <link rel="stylesheet" href="css/styles.css?v=tu-momento-mobile-20261217">
+    <link rel="stylesheet" href="css/styles.css?v=hero-disolver-20261217">
     <!-- GSAP y ScrollTrigger: zoom del video sincronizado con el scroll. -->
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js" defer></script>
@@ -38,17 +38,19 @@
       <!-- HERO / EL MOMENTO: video desktop y fondo de reserva en mobile. -->
       <section class="hero" id="inicio" aria-labelledby="hero-title" data-hero>
         <div class="hero__media">
-          <div class="hero__visual" data-hero-visual aria-hidden="true">
-            <div class="hero__fallback">
-              <span class="hero__fallback-label">VIDEO · EL MOMENTO</span>
+          <div class="hero__dissolve" aria-hidden="true">
+            <div class="hero__visual" data-hero-visual aria-hidden="true">
+              <div class="hero__fallback">
+                <span class="hero__fallback-label">VIDEO · EL MOMENTO</span>
+              </div>
+              <video class="hero__video" autoplay muted loop playsinline preload="none" aria-hidden="true">
+                <source src="assets/videos/el-momento-desktop.mp4?v=web-20261216" type="video/mp4" media="(min-width: 768px)" data-hero-variant="desktop">
+                <!-- Video vertical mobile pendiente: conservar fondo de espera. -->
+              </video>
             </div>
-            <video class="hero__video" autoplay muted loop playsinline preload="none" aria-hidden="true">
-              <source src="assets/videos/el-momento-desktop.mp4?v=web-20261216" type="video/mp4" media="(min-width: 768px)" data-hero-variant="desktop">
-              <!-- Video vertical mobile pendiente: conservar fondo de espera. -->
-            </video>
-          </div>
 
-          <div class="hero__shade" aria-hidden="true"></div>
+            <div class="hero__shade" aria-hidden="true"></div>
+          </div>
 
           <div class="hero__title-wrap">
             <h1 class="hero__title" id="hero-title">EL MOMENTO</h1>
