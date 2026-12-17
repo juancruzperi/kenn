@@ -493,6 +493,16 @@ a {
   pointer-events: none;
 }
 
+/* El MP4 desktop tiene 112 px negros sobre los 968 px de imagen.
+   Compensamos solo ese margen en el encuadre, sin recomprimir el video. */
+@media (min-width: 768px) {
+  .tu-momento__video {
+    top: -11.58%;
+    bottom: auto;
+    height: 111.58%;
+  }
+}
+
 @media (max-width: 767px) {
   .tu-momento__title {
     font-size: var(--title-display-mobile);
