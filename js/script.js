@@ -251,48 +251,46 @@ const kennNavigateTo = (() => {
   const video = hero.querySelector('.hero__video');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  // El navegador descubre desde el HTML la variante correspondiente.
-  // Al cruzar el breakpoint elegimos explícitamente el nuevo archivo.
+  // El Hero conserva solo el video de escritorio hasta recibir el vertical.
+  const source = video.querySelector('[data-hero-variant="desktop"]');
   const desktop = window.matchMedia('(min-width: 768px)');
-  const preferredSource = () => video.querySelector(
-    desktop.matches ? '[data-hero-variant="desktop"]' : '[data-hero-variant="mobile"]'
-  );
-  if (preferredSource()) {
+  if (source) {
+    const desktopURL = source.getAttribute('src');
     const showVideo = () => {
-      const source = preferredSource();
-      if (source && video.currentSrc === source.src &&
-          video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+      if (desktop.matches && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
         hero.classList.add('has-video');
       }
     };
-    const selectVariant = (force = false) => {
-      const source = preferredSource();
-      if (source && (force || (video.currentSrc && video.currentSrc !== source.src)) &&
-          video.src !== source.src) {
-        hero.classList.remove('has-video');
-        video.src = source.src;
-      }
-    };
-    // Si un navegador antiguo ignora media en <source>, corregimos la
-    // selección al recibir metadata, antes de mostrar el fotograma.
-    video.addEventListener('loadedmetadata', () => {
-      selectVariant();
-      updatePlayback();
-    });
     video.addEventListener('loadeddata', showVideo);
     video.addEventListener('emptied', () => hero.classList.remove('has-video'));
-    selectVariant();
     showVideo();
 
-    // La reproducción queda a cargo del observador tras la carga inicial.
+    // En desktop el navegador puede empezar a cargar el Hero desde el HTML.
+    // En mobile retiramos la fuente para no descargar ni reproducir el MP4 horizontal.
     video.autoplay = false;
     let inView = !('IntersectionObserver' in window);
     const updatePlayback = () => {
-      if (!reducedMotion.matches && !document.hidden && inView) {
-        video.play().catch(() => { /* Autoplay puede ser restringido por el navegador. */ });
-      } else {
+      if (!desktop.matches) {
         video.pause();
+        if (source.hasAttribute('src') || video.hasAttribute('src')) {
+          source.removeAttribute('src');
+          video.removeAttribute('src');
+          video.preload = 'none';
+          video.load();
+          hero.classList.remove('has-video');
+        }
+        return;
       }
+      if (reducedMotion.matches || document.hidden || !inView) {
+        video.pause();
+        return;
+      }
+      if (!source.hasAttribute('src') && desktopURL) {
+        source.setAttribute('src', desktopURL);
+        video.preload = 'auto';
+        video.load();
+      }
+      video.play().catch(() => { /* Autoplay puede ser restringido por el navegador. */ });
     };
     if ('IntersectionObserver' in window) {
       const observer = new IntersectionObserver(entries => {
@@ -302,10 +300,7 @@ const kennNavigateTo = (() => {
       observer.observe(hero.querySelector('.hero__media'));
     }
     document.addEventListener('visibilitychange', updatePlayback);
-    desktop.addEventListener('change', () => {
-      selectVariant(true);
-      updatePlayback();
-    });
+    desktop.addEventListener('change', updatePlayback);
     reducedMotion.addEventListener('change', updatePlayback);
     updatePlayback();
   }
@@ -358,40 +353,44 @@ const kennNavigateTo = (() => {
   const reveal = section.querySelector('[data-tu-momento-reveal]');
   const video = section.querySelector('.tu-momento__video');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const source = video.querySelector('source[data-src], source[src]');
   const desktop = window.matchMedia('(min-width: 768px)');
+  const preferredSource = () => video.querySelector(
+    desktop.matches ? '[data-tu-variant="desktop"]' : '[data-tu-variant="mobile"]'
+  );
 
-  if (source) {
+  if (preferredSource()) {
     const showVideo = () => {
-      if (desktop.matches && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+      const path = preferredSource()?.dataset.src;
+      if (path && video.currentSrc === new URL(path, document.baseURI).href &&
+          video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
         section.classList.add('has-video');
       }
     };
     video.addEventListener('loadeddata', showVideo);
+    video.addEventListener('emptied', () => section.classList.remove('has-video'));
     showVideo();
 
-    // El Hero tiene prioridad al entrar al sitio. Este MP4 se solicita
-    // recién cuando su sección comienza a entrar en pantalla.
+    // Cargamos únicamente el formato que corresponde al viewport,
+    // cuando TU MOMENTO comienza a entrar en pantalla.
     let inView = !('IntersectionObserver' in window);
     const updatePlayback = () => {
-      if (!desktop.matches) {
+      const path = preferredSource()?.dataset.src;
+      const current = video.getAttribute('src');
+      if (current && current !== path) {
         video.pause();
-        if (source.hasAttribute('data-src') && source.hasAttribute('src')) {
-          source.removeAttribute('src');
-          video.preload = 'none';
-          video.load();
-          section.classList.remove('has-video');
-        }
-        return;
-      }
-      if (reducedMotion.matches || document.hidden || !inView) {
-        video.pause();
-        return;
-      }
-      if (source.hasAttribute('data-src') && !source.hasAttribute('src')) {
-        source.setAttribute('src', source.dataset.src);
-        video.preload = 'auto';
+        video.removeAttribute('src');
+        video.preload = 'none';
         video.load();
+        section.classList.remove('has-video');
+      }
+      if (!path || reducedMotion.matches || document.hidden || !inView) {
+        video.pause();
+        return;
+      }
+      if (video.getAttribute('src') !== path) {
+        section.classList.remove('has-video');
+        video.preload = 'auto';
+        video.src = path;
       }
       video.play().catch(() => { /* Autoplay puede ser restringido por el navegador. */ });
     };

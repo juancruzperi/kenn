@@ -7,11 +7,11 @@
     <title>Kenn</title>
     <link rel="icon" type="image/png" sizes="256x256" href="assets/favicon-kenn-k.png?v=1">
     <link rel="shortcut icon" type="image/x-icon" href="favicon.ico?v=1">
-    <link rel="stylesheet" href="css/styles.css?v=momento-foto-20261205-01">
+    <link rel="stylesheet" href="css/styles.css?v=tu-momento-mobile-20261217">
     <!-- GSAP y ScrollTrigger: zoom del video sincronizado con el scroll. -->
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js" defer></script>
-    <script src="js/script.js?v=hero-mobile-20261216" defer></script>
+    <script src="js/script.js?v=tu-momento-mobile-20261217" defer></script>
   </head>
   <body>
     <header class="site-header" data-header>
@@ -35,7 +35,7 @@
     </nav>
 
     <main id="contenido">
-      <!-- HERO / EL MOMENTO: una variante de video optimizada para cada tamaño de pantalla. -->
+      <!-- HERO / EL MOMENTO: video desktop y fondo de reserva en mobile. -->
       <section class="hero" id="inicio" aria-labelledby="hero-title" data-hero>
         <div class="hero__media">
           <div class="hero__visual" data-hero-visual aria-hidden="true">
@@ -44,7 +44,7 @@
             </div>
             <video class="hero__video" autoplay muted loop playsinline preload="none" aria-hidden="true">
               <source src="assets/videos/el-momento-desktop.mp4?v=web-20261216" type="video/mp4" media="(min-width: 768px)" data-hero-variant="desktop">
-              <source src="assets/videos/el-momento-mobile.mp4?v=clean-20261216" type="video/mp4" media="(max-width: 767.98px)" data-hero-variant="mobile">
+              <!-- Video vertical mobile pendiente: conservar fondo de espera. -->
             </video>
           </div>
 
@@ -69,8 +69,8 @@
               <span class="tu-momento__placeholder">VIDEO · TU MOMENTO</span>
             </div>
             <video class="tu-momento__video" muted loop playsinline preload="none">
-              <source data-src="assets/videos/tu-momento-desktop.mp4?v=clean-20261216" type="video/mp4" media="(min-width: 768px)">
-              <!-- Video mobile vertical pendiente: por ahora conserva el fondo de espera. -->
+              <source data-src="assets/videos/tu-momento-desktop.mp4?v=clean-20261216" type="video/mp4" media="(min-width: 768px)" data-tu-variant="desktop">
+              <source data-src="assets/videos/tu-momento-mobile.mp4?v=clean-20261217" type="video/mp4" media="(max-width: 767.98px)" data-tu-variant="mobile">
             </video>
           </div>
         </div>
