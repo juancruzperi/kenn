@@ -547,11 +547,36 @@ const kennNavigateTo = (() => {
   let activated = false;
   let transitionPending = false;
 
+  // En mobile, la escena fija conserva todo su recorrido, pero su pie
+  // vacío se reutiliza para la intro secreta. La distancia se mide en el
+  // layout final (offsetTop/offsetHeight), sin depender del progreso GSAP.
+  function syncSecretGap() {
+    if (!activated || !destination) return;
+    if (window.innerWidth >= 768 || !section.classList.contains('is-enhanced')) {
+      destination.style.removeProperty('--kenn-experience-overlap');
+      return;
+    }
+    const inner = destination.querySelector('.experiencia-kenn__inner');
+    if (!inner || !stage || !play) return;
+    const stageHeight = stage.offsetHeight;
+    const buttonBottom = outro.offsetTop + play.offsetTop + play.offsetHeight;
+    const paddingTop = parseFloat(getComputedStyle(inner).paddingTop) || 0;
+    // 40px desde la caja del botón al título, más el padding inferior
+    // propio de PLAY. Reservamos también al menos 8px antes de la sección.
+    const gap = Math.max(40, paddingTop + 8);
+    const overlap = Math.max(0, Math.round(stageHeight - buttonBottom - gap + paddingTop));
+    destination.style.setProperty('--kenn-experience-overlap', overlap + 'px');
+  }
+
+  window.addEventListener('resize', syncSecretGap, { passive: true });
+
   function goToSecret(instant = false) {
     if (!destination) return;
     if (!activated) {
       destination.hidden = false;
       activated = true;
+      section.classList.add('is-secret-open');
+      syncSecretGap();
       // Garantizar que el título, logo y foto de la intro no se queden
       // invisibles tras abrir un bloque con muchos viewports de contenido.
       destination.classList.add('is-visible');

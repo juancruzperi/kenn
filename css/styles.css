@@ -1062,9 +1062,24 @@ a {
 }
 
 @media (max-width: 767px) {
+  /* Solo después de abrir PLAY: aprovechamos el espacio libre al pie
+     de la escena fijada, sin acortar el pin ni tapar el botón.
+     El script mide el botón real y reserva un margen antes de la intro. */
+  .caracol.is-enhanced + .experiencia-kenn:not([hidden]) {
+    margin-top: calc(0px - var(--kenn-experience-overlap, 0px));
+  }
+
+  /* Respaldo sin GSAP o con movimiento reducido: no hay escena fija
+     que solapar; quitamos únicamente el relleno inferior del cierre. */
+  .caracol.is-secret-open:not(.is-enhanced) .caracol__stage,
+  .caracol.is-secret-open:not(.is-enhanced) .caracol__outro {
+    padding-bottom: 0;
+  }
+
   .experiencia-kenn__inner {
-    min-height: 75svh;
-    padding: clamp(4rem, 8svh, 5.5rem) var(--page-gutter)
+    min-height: 0;
+    justify-content: flex-start;
+    padding: clamp(1.5rem, 3.6svh, 2.25rem) var(--page-gutter)
              clamp(1.75rem, 4svh, 3rem);
     gap: clamp(1rem, 2.2svh, 1.6rem);
   }
