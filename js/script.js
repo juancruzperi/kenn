@@ -248,8 +248,20 @@ const kennNavigateTo = (() => {
   if (!hero) return;
 
   const visual = hero.querySelector('[data-hero-visual]');
+  const media = hero.querySelector('.hero__media');
   const video = hero.querySelector('.hero__video');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // La guía también funciona como atajo opcional, sin interferir con el gesto.
+  const cue = hero.querySelector('[data-hero-scroll-cue]');
+  cue?.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+        event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = document.getElementById('tu-momento');
+    if (!target) return;
+    event.preventDefault();
+    target.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'start' });
+  });
 
   // Elegimos una sola fuente para no descargar las dos variantes.
   const desktop = window.matchMedia('(min-width: 768px)');
@@ -297,7 +309,7 @@ const kennNavigateTo = (() => {
         inView = entries[0].isIntersecting && entries[0].intersectionRatio > 0;
         updatePlayback();
       }, { threshold: [0, 0.05] });
-      observer.observe(hero.querySelector('.hero__media'));
+      observer.observe(media);
     }
     document.addEventListener('visibilitychange', updatePlayback);
     desktop.addEventListener('change', updatePlayback);
@@ -314,7 +326,7 @@ const kennNavigateTo = (() => {
       scale: 1.08,
       ease: 'none',
       scrollTrigger: {
-        trigger: hero,
+        trigger: media,
         start: 'top top',
         end: 'bottom top',
         scrub: 0.5,
@@ -327,7 +339,7 @@ const kennNavigateTo = (() => {
     const updateZoom = () => {
       frame = 0;
       const progress = Math.max(0, Math.min(1,
-        -hero.getBoundingClientRect().top / Math.max(hero.offsetHeight, 1)));
+        -media.getBoundingClientRect().top / Math.max(media.offsetHeight, 1)));
       visual.style.transform = `scale(${(1 + progress * 0.08).toFixed(4)})`;
     };
     const schedule = () => {
@@ -356,18 +368,8 @@ const kennNavigateTo = (() => {
     desktop.matches ? '[data-tu-variant="desktop"]' : '[data-tu-variant="mobile"]'
   );
 
-  // Interruptor binario: en el inicio absoluto no se ve TU MOMENTO;
-  // al desplazarse, se muestra completo, sin animar su opacidad ni su altura.
-  let revealed = window.scrollY > 0;
-  section.classList.toggle('is-video-visible', revealed);
-  let updatePlayback = () => {};
-  const syncVideoVisibility = () => {
-    const next = window.scrollY > 0;
-    if (next === revealed) return;
-    revealed = next;
-    section.classList.toggle('is-video-visible', revealed);
-    updatePlayback();
-  };
+  // La geometría de la página determina qué parte del video está en pantalla.
+  // No hay interruptor de visibilidad ni máscara que dependa del scroll.
 
   if (preferredSource()) {
     const showVideo = () => {
@@ -381,10 +383,10 @@ const kennNavigateTo = (() => {
     video.addEventListener('emptied', () => section.classList.remove('has-video'));
     showVideo();
 
-    // Preparamos el formato correcto desde que la sección entra en pantalla,
-    // pero evitamos reproducir dos videos al cargar la página.
+    // Precarga cerca de la entrada; reproducción solo en el viewport real.
     let inView = !('IntersectionObserver' in window);
-    updatePlayback = () => {
+    let nearView = inView;
+    const updatePlayback = () => {
       const path = preferredSource()?.dataset.src;
       const current = video.getAttribute('src');
       if (current && current !== path) {
@@ -394,7 +396,7 @@ const kennNavigateTo = (() => {
         video.load();
         section.classList.remove('has-video');
       }
-      if (!path || reducedMotion.matches || document.hidden || !inView) {
+      if (!path || reducedMotion.matches || document.hidden || (!nearView && !inView)) {
         video.pause();
         return;
       }
@@ -403,7 +405,7 @@ const kennNavigateTo = (() => {
         video.preload = 'auto';
         video.src = path;
       }
-      if (revealed) {
+      if (inView) {
         video.play().catch(() => { /* Autoplay puede ser restringido por el navegador. */ });
       } else {
         video.pause();
@@ -411,13 +413,19 @@ const kennNavigateTo = (() => {
     };
 
     if ('IntersectionObserver' in window) {
+      const media = section.querySelector('.tu-momento__media');
       const observer = new IntersectionObserver(entries => {
         const entry = entries[0];
-        inView = entry.isIntersecting && entry.intersectionRatio > 0;
-        // Precarga incluso mientras permanece oculto al inicio.
+        inView = entry.isIntersecting && entry.intersectionRatio >= 0.02;
         updatePlayback();
       }, { threshold: [0, 0.02] });
-      observer.observe(section.querySelector('.tu-momento__media'));
+      observer.observe(media);
+
+      const preloadObserver = new IntersectionObserver(entries => {
+        nearView = entries[0].isIntersecting;
+        updatePlayback();
+      }, { rootMargin: '0px 0px 180px 0px', threshold: 0 });
+      preloadObserver.observe(media);
     }
     document.addEventListener('visibilitychange', updatePlayback);
     desktop.addEventListener('change', updatePlayback);
@@ -425,8 +433,6 @@ const kennNavigateTo = (() => {
     updatePlayback();
   }
 
-  window.addEventListener('scroll', syncVideoVisibility, { passive: true });
-  window.addEventListener('pageshow', syncVideoVisibility);
   section.classList.add('is-animated');
 
   // El título parte del borde compartido y baja levemente sobre el video.
@@ -457,7 +463,7 @@ const kennNavigateTo = (() => {
       },
     });
 
-    // Solo se anima el título; el video se muestra completo al iniciar el scroll.
+    // Solo se anima el título; el video entra naturalmente en el viewport.
     timeline.fromTo(title,
       { y: 0 },
       { y: getTitleTravel, duration: 1, ease: 'none' }, 0);
