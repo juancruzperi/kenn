@@ -263,6 +263,34 @@ const kennNavigateTo = (() => {
     target.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'start' });
   });
 
+  // El aviso desaparece con el inicio del gesto, no espera a salir
+  // físicamente del viewport. Recupera su opacidad al volver arriba.
+  if (cue) {
+    const fadeDistance = 60;
+    let cueFrame = 0;
+    let previousOpacity = -1;
+
+    const updateCue = () => {
+      cueFrame = 0;
+      const opacity = Math.max(0, 1 - Math.max(0, window.scrollY) / fadeDistance);
+      if (opacity === previousOpacity) return;
+      previousOpacity = opacity;
+      cue.style.opacity = String(opacity);
+      const hidden = opacity === 0;
+      cue.classList.toggle('is-scrolled-out', hidden);
+      cue.toggleAttribute('inert', hidden);
+      cue.tabIndex = hidden ? -1 : 0;
+    };
+
+    const scheduleCue = () => {
+      if (!cueFrame) cueFrame = window.requestAnimationFrame(updateCue);
+    };
+
+    window.addEventListener('scroll', scheduleCue, { passive: true });
+    window.addEventListener('pageshow', updateCue);
+    updateCue();
+  }
+
   // Elegimos una sola fuente para no descargar las dos variantes.
   const desktop = window.matchMedia('(min-width: 768px)');
   const preferredSource = () => video.querySelector(

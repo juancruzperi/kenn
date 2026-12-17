@@ -273,7 +273,7 @@ a {
 }
 
 /* Guía de desplazamiento: centrada cerca del 91% del primer viewport.
-   No es fija: se va naturalmente con EL MOMENTO al bajar. */
+   No es fija: su opacidad se desvanece en los primeros 60px de scroll. */
 .hero__scroll-cue {
   position: absolute;
   z-index: 3;
@@ -286,7 +286,9 @@ a {
   align-items: center;
   gap: 0.4rem;
   padding: 0.4rem 0.85rem;
-  color: rgba(255, 255, 255, .78);
+  color: rgba(255, 255, 255, .64);
+  opacity: 1;
+  transition: opacity 120ms ease-out;
   text-decoration: none;
   text-align: center;
   white-space: nowrap;
@@ -295,6 +297,10 @@ a {
   letter-spacing: 0.055em;
   line-height: 1.25;
   text-shadow: 0 1px 8px rgba(4, 8, 47, .9);
+}
+
+.hero__scroll-cue.is-scrolled-out {
+  pointer-events: none;
 }
 
 .hero__scroll-arrows {
@@ -348,10 +354,10 @@ a {
   }
 
   .hero__scroll-cue {
-    /* La primera línea comienza cerca del 92% del viewport, no su centro.
-       Reservamos al menos 53px para las flechas incluso en pantallas bajas. */
-    top: min(92vh, calc(100vh - 3.35rem));
-    top: min(92svh, calc(100svh - 3.35rem));
+    /* Apenas más arriba que la posición anterior (6.4px), en el humo.
+       Reservamos espacio para las flechas también en pantallas bajas. */
+    top: min(calc(92vh - .4rem), calc(100vh - 3.75rem));
+    top: min(calc(92svh - .4rem), calc(100svh - 3.75rem));
     transform: translateX(-50%);
     padding-block: 0;
     gap: .3rem;
