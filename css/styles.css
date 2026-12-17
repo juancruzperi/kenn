@@ -374,7 +374,7 @@ a {
   -webkit-text-fill-color: transparent;
 }
 
-/* TU MOMENTO: aparición del video backstage por scroll -------------------
+/* TU MOMENTO: video backstage completo y título animado -----------------
    El título se superpone al video, sin reservar una franja vacía.
    El borde superior se funde con el fondo ambiental de EL MOMENTO.
    No se aplica zoom a este segundo video de 88svh.
@@ -441,11 +441,7 @@ a {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  clip-path: inset(0);
-}
-
-.tu-momento.is-animated .tu-momento__reveal {
-  clip-path: inset(0 0 100% 0);
+  /* El video ocupa toda la sección, independientemente del scroll. */
 }
 
 .tu-momento__fallback,
@@ -524,10 +520,6 @@ a {
 @media (prefers-reduced-motion: reduce) {
   .tu-momento__title {
     will-change: auto;
-  }
-
-  .tu-momento.is-animated .tu-momento__reveal {
-    clip-path: inset(0);
   }
 }
 

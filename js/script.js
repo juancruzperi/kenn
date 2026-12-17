@@ -340,7 +340,7 @@ const kennNavigateTo = (() => {
 })();
 
 
-// «TU MOMENTO»: reveal vertical reversible y desplazamiento del título.
+// «TU MOMENTO»: video completo y desplazamiento del título por scroll.
 // Mantiene un placeholder visible hasta recibir los MP4 definitivos.
 (() => {
   'use strict';
@@ -349,7 +349,6 @@ const kennNavigateTo = (() => {
   if (!section) return;
 
   const title = section.querySelector('[data-tu-momento-title]');
-  const reveal = section.querySelector('[data-tu-momento-reveal]');
   const video = section.querySelector('.tu-momento__video');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const desktop = window.matchMedia('(min-width: 768px)');
@@ -369,9 +368,10 @@ const kennNavigateTo = (() => {
     video.addEventListener('emptied', () => section.classList.remove('has-video'));
     showVideo();
 
-    // Cargamos únicamente el formato que corresponde al viewport,
-    // cuando TU MOMENTO comienza a entrar en pantalla.
+    // Preparamos el formato correcto desde que la sección entra en pantalla,
+    // pero evitamos reproducir dos videos al cargar la página.
     let inView = !('IntersectionObserver' in window);
+    let shouldPlay = inView;
     const updatePlayback = () => {
       const path = preferredSource()?.dataset.src;
       const current = video.getAttribute('src');
@@ -391,16 +391,21 @@ const kennNavigateTo = (() => {
         video.preload = 'auto';
         video.src = path;
       }
-      video.play().catch(() => { /* Autoplay puede ser restringido por el navegador. */ });
+      if (shouldPlay) {
+        video.play().catch(() => { /* Autoplay puede ser restringido por el navegador. */ });
+      } else {
+        video.pause();
+      }
     };
 
     if ('IntersectionObserver' in window) {
       const observer = new IntersectionObserver(entries => {
         const entry = entries[0];
-        // La sección ahora entra ligeramente en el primer viewport, pero
-        // todavía está oculta. Evitamos iniciar otra descarga hasta el scroll.
-        inView = entry.isIntersecting && (entry.intersectionRatio >= 0.18 ||
-          (entry.intersectionRatio > 0 && video.hasAttribute('src')));
+        inView = entry.isIntersecting && entry.intersectionRatio > 0;
+        // El primer fotograma puede estar listo antes de desplazarse.
+        // La reproducción comienza cuando el usuario entra en el video.
+        shouldPlay = inView && (entry.intersectionRatio >= 0.18 ||
+          entry.boundingClientRect.top < 0);
         updatePlayback();
       }, { threshold: [0, 0.02, 0.18] });
       observer.observe(section.querySelector('.tu-momento__media'));
@@ -441,10 +446,7 @@ const kennNavigateTo = (() => {
       },
     });
 
-    // Se revela desde arriba hacia abajo. Al retroceder, se oculta de nuevo.
-    timeline.fromTo(reveal,
-      { clipPath: 'inset(0% 0% 100% 0%)' },
-      { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'none' }, 0);
+    // Solo se anima el título; el video permanece completamente visible.
     timeline.fromTo(title,
       { y: 0 },
       { y: getTitleTravel, duration: 1, ease: 'none' }, 0);
@@ -462,7 +464,6 @@ const kennNavigateTo = (() => {
       const progress = Math.max(0, Math.min(1, (range - top) / range));
       title.style.transform = `translate3d(0, ${(getTitleTravel() * progress).toFixed(2)}px, 0)`;
       title.style.opacity = String(Math.max(0, Math.min(1, (progress - 0.20) / 0.35)));
-      reveal.style.clipPath = `inset(0 0 ${(100 * (1 - progress)).toFixed(2)}% 0)`;
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
