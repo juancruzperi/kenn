@@ -343,6 +343,65 @@ a {
   .hero__scroll-arrows > span { animation: none; opacity: 1; }
 }
 
+/* Guía contextual durante una pausa de scroll. Solo se pinta el overlay:
+   no añade alto, no captura gestos y no modifica los pins de ScrollTrigger. */
+.kenn-idle-scroll-cue {
+  position: fixed;
+  z-index: 12;
+  bottom: max(5.5vh, calc(env(safe-area-inset-bottom, 0px) + .75rem));
+  bottom: max(5.5dvh, calc(env(safe-area-inset-bottom, 0px) + .75rem));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .4rem;
+  padding: .4rem .85rem;
+  color: rgba(255, 255, 255, .64);
+  font-size: clamp(.8rem, 1.1vw, 1rem);
+  font-weight: 500;
+  letter-spacing: .055em;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(4, 8, 47, .9), 0 1px 8px rgba(4, 8, 47, .9);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 150ms ease-out, visibility 0s linear 150ms;
+}
+.kenn-idle-scroll-cue.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 400ms ease-out, visibility 0s;
+}
+.kenn-idle-scroll-cue .hero__scroll-arrows {
+  filter: drop-shadow(0 1px 2px rgba(4, 8, 47, .8));
+}
+.kenn-idle-scroll-cue:not(.is-visible) .hero__scroll-arrows > span {
+  animation-play-state: paused;
+}
+@media (max-width: 767px) {
+  .kenn-idle-scroll-cue {
+    gap: .3rem;
+    padding-block: 0;
+    font-size: .81rem;
+    letter-spacing: .035em;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .kenn-idle-scroll-cue {
+    gap: .25rem;
+    padding-block: .2rem;
+    bottom: max(4vh, calc(env(safe-area-inset-bottom, 0px) + .35rem));
+    bottom: max(4dvh, calc(env(safe-area-inset-bottom, 0px) + .35rem));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kenn-idle-scroll-cue { transition: none; }
+  .kenn-idle-scroll-cue.is-visible { transition: none; }
+}
+
 .mobile-video-edge {
   display: none;
 }

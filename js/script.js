@@ -1276,3 +1276,129 @@ const kennNavigateTo = (() => {
   // de scrollIntoView; el MutationObserver sigue como respaldo.
   window.addEventListener('kenn:secret-opened', initialize, { once: true });
 })();
+
+
+// Guía contextual: un solo temporizador, sin modificar el scroll ni las animaciones.
+// Aparece 3s después de detenerse en una escena habilitada; se retira al primer gesto.
+(() => {
+  'use strict';
+
+  const cue = document.querySelector('[data-idle-scroll-cue]');
+  if (!cue) return;
+
+  // Usamos los escenarios visibles (no los contenedores de pinSpacing).
+  // La intro secreta es solo su bloque inicial: ANTES y DURANTE quedan fuera.
+  const scenes = [...document.querySelectorAll(
+    '[data-tu-momento], [data-caracol-stage], .experiencia-kenn__inner, ' +
+    '[data-despues-stage], [data-momento-expand-stage]'
+  )];
+  const outro = document.querySelector('[data-caracol-outro]');
+  const outroActions = outro ? [...outro.querySelectorAll('.caracol__question, [data-caracol-play]')] : [];
+  const menu = document.querySelector('.fullscreen-menu');
+  const wipe = document.querySelector('[data-caracol-wipe]');
+  const veil = document.querySelector('[data-kenn-navigation-fade]');
+  const delay = 3000;
+  let timer = 0;
+  let touching = false;
+
+  function hide() {
+    cue.classList.remove('is-visible');
+  }
+
+  function cancel() {
+    if (timer) window.clearTimeout(timer);
+    timer = 0;
+    hide();
+  }
+
+  function blocked() {
+    return document.hidden || touching ||
+      (window.visualViewport?.scale || 1) > 1.05 ||
+      menu?.classList.contains('is-open') ||
+      wipe?.classList.contains('is-active') ||
+      veil?.classList.contains('is-active');
+  }
+
+  function isVisibleScene() {
+    if (blocked()) return false;
+
+    const viewport = window.visualViewport;
+    const top = viewport?.offsetTop || 0;
+    const height = viewport?.height || window.innerHeight;
+    if (height <= 0) return false;
+    const center = top + height * .5;
+    const bottom = top + height;
+
+    // La pregunta y PLAY tienen prioridad incluso mientras terminan de aparecer.
+    // En la versión estática el outro ocupa solo su altura normal.
+    if (outro && !outro.closest('[hidden]')) {
+      const style = getComputedStyle(outro);
+      if (style.visibility !== 'hidden' && Number(style.opacity) > .005 &&
+          outroActions.some(action => {
+            const rect = action.getBoundingClientRect();
+            const actionStyle = getComputedStyle(action);
+            return rect.height > 0 && rect.top < bottom && rect.bottom > top &&
+              actionStyle.visibility !== 'hidden' && Number(actionStyle.opacity) > .005;
+          })) {
+        return false;
+      }
+    }
+
+    return scenes.some(scene => {
+      if (scene.closest('[hidden], [inert]')) return false;
+      const rect = scene.getBoundingClientRect();
+      return rect.height > 0 && rect.width > 0 &&
+        rect.top <= center && rect.bottom >= center;
+    });
+  }
+
+  function schedule() {
+    cancel();
+    if (blocked()) return;
+    timer = window.setTimeout(() => {
+      timer = 0;
+      if (isVisibleScene()) cue.classList.add('is-visible');
+    }, delay);
+  }
+
+  // Wheel/touchmove ocultan la ayuda al recibir el gesto, antes del scroll.
+  // El evento scroll también cubre inercia, teclado, barra y desplazamientos JS.
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('wheel', schedule, { passive: true });
+  window.addEventListener('touchstart', () => {
+    touching = true;
+    cancel();
+  }, { passive: true });
+  window.addEventListener('touchmove', cancel, { passive: true });
+  const endTouch = event => {
+    touching = event.touches.length > 0;
+    schedule();
+  };
+  window.addEventListener('touchend', endTouch, { passive: true });
+  window.addEventListener('touchcancel', endTouch, { passive: true });
+
+  window.addEventListener('keydown', event => {
+    if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) {
+      schedule();
+    }
+  });
+  window.addEventListener('resize', schedule, { passive: true });
+  window.visualViewport?.addEventListener('resize', schedule, { passive: true });
+  window.addEventListener('kenn:secret-opened', schedule);
+  window.addEventListener('pagehide', cancel);
+  window.addEventListener('pageshow', schedule);
+  document.addEventListener('visibilitychange', schedule);
+
+  // Las transiciones y el menú pueden cambiar sin mover la página.
+  if ('MutationObserver' in window) {
+    const observer = new MutationObserver(schedule);
+    [menu, wipe, veil].filter(Boolean).forEach(element => {
+      observer.observe(element, { attributes: true, attributeFilter: ['class'] });
+    });
+  }
+
+  // Si GSAP recalcula las escenas sin movimiento (p. ej. carga de imágenes),
+  // volvemos a comprobar la escena final cuando la página quede quieta.
+  window.ScrollTrigger?.addEventListener('refresh', schedule);
+  schedule();
+})();
