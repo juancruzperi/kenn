@@ -138,7 +138,7 @@ a {
 .menu-toggle[aria-expanded="true"] span span:last-child { transform: rotate(-45deg); }
 
 /* Hero «EL MOMENTO» -----------------------------------------------------
-   Video a 100svh en ambos formatos, sin reserva vacía entre videos.
+   Video a 100svh en ambos formatos; un pequeño respiro solo en desktop.
    La disolución corta protege la transición y el indicador.
 ------------------------------------------------------------------------ */
 .hero {
@@ -155,6 +155,14 @@ a {
   height: 100svh;
   overflow: hidden;
   background: transparent;
+}
+
+/* Un respiro breve en desktop, sin adelantar la siguiente sección. */
+@media (min-width: 768px) {
+  .hero {
+    padding-bottom: clamp(12px, 2vh, 22px);
+    padding-bottom: clamp(12px, 2svh, 22px);
+  }
 }
 
 /* La transparencia deja ver el humo ambiental real de la página.
@@ -361,7 +369,7 @@ a {
   /* La superficie de video no llega físicamente a la unión.
      Compensamos la altura interna para conservar encuadre y zoom. */
   .hero__dissolve {
-    inset: 0 0 1.5%;
+    inset: 0 0 .65%;
     -webkit-mask-image: none;
     mask-image: none;
   }
@@ -369,7 +377,7 @@ a {
   .hero__visual,
   .hero__shade {
     bottom: auto;
-    height: 101.5228426%;
+    height: 100.6542526%;
   }
 
   /* Capa de seguridad independiente del video acelerado. La textura
@@ -396,9 +404,9 @@ a {
 
   .hero__media > .mobile-video-edge {
     inset: auto 0 0;
-    height: 5%;
+    height: 2.8%;
     --mobile-edge-mask: linear-gradient(
-      to bottom, transparent 0%, #000 66%, #000 100%
+      to bottom, transparent 0%, #000 70%, #000 100%
     );
   }
 
@@ -407,11 +415,11 @@ a {
     --hero-mobile-mask: linear-gradient(
       to bottom,
       #000 0%,
-      #000 92%,
-      rgba(0, 0, 0, .88) 94%,
-      rgba(0, 0, 0, .48) 96%,
-      rgba(0, 0, 0, .10) 98%,
-      transparent 98.5%,
+      #000 95.5%,
+      rgba(0, 0, 0, .88) 96.5%,
+      rgba(0, 0, 0, .48) 98%,
+      rgba(0, 0, 0, .10) 99%,
+      transparent 99.35%,
       transparent 100%
     );
     -webkit-mask-image: var(--hero-mobile-mask);
@@ -423,8 +431,8 @@ a {
     mask-repeat: no-repeat;
     /* El borde físico queda dentro de la zona transparente, incluso
        cuando el zoom llega a 1.08. El fondo real aparece por debajo. */
-    -webkit-clip-path: inset(0 0 1.1% 0);
-    clip-path: inset(0 0 1.1% 0);
+    -webkit-clip-path: inset(0 0 .45% 0);
+    clip-path: inset(0 0 .45% 0);
   }
 
   .hero__title {
@@ -540,7 +548,7 @@ a {
 
 /* TU MOMENTO: video backstage completo y título animado -----------------
    El título se superpone al video, sin reservar una franja vacía.
-   El borde superior se funde con el fondo ambiental de EL MOMENTO.
+   Ambos bordes se funden con el fondo ambiental de forma simétrica.
    No se aplica zoom a este segundo video de 88svh.
 ------------------------------------------------------------------------ */
 .tu-momento {
@@ -587,14 +595,17 @@ a {
   overflow: hidden;
   background: transparent;
   /* El video ya ocupa su espacio: el viewport lo descubre al bajar.
-     La máscara inversa revela el humo real; el título queda fuera. */
+     La máscara simétrica revela el humo real arriba y abajo; el título queda fuera. */
   --tu-dissolve-mask: linear-gradient(
     to bottom,
     transparent 0%,
     rgba(0, 0, 0, .40) 1%,
     rgba(0, 0, 0, .75) 2.5%,
     #000 4.5%,
-    #000 100%
+    #000 95.5%,
+    rgba(0, 0, 0, .75) 97.5%,
+    rgba(0, 0, 0, .40) 99%,
+    transparent 100%
   );
   -webkit-mask-image: var(--tu-dissolve-mask);
   mask-image: var(--tu-dissolve-mask);
@@ -664,29 +675,34 @@ a {
 }
 
 @media (max-width: 767px) {
-  /* Conservamos la separación física que protege el borde del MP4. */
+  /* Protegemos ambos bordes físicos del MP4 y mantenemos el encuadre. */
   .tu-momento__media {
     -webkit-mask-image: none;
     mask-image: none;
   }
 
   .tu-momento__reveal {
-    top: 1%;
+    top: .5%;
+    bottom: .5%;
   }
 
   .tu-momento__video,
   .tu-momento__fallback {
-    top: -1.010101%;
+    top: -.5050505%;
     bottom: auto;
     height: 101.010101%;
     --tu-mobile-mask: linear-gradient(
       to bottom,
       transparent 0%,
-      transparent 1.1%,
-      rgba(0, 0, 0, .40) 2%,
-      rgba(0, 0, 0, .75) 3.5%,
-      #000 5.5%,
-      #000 100%
+      transparent .6%,
+      rgba(0, 0, 0, .40) 1.2%,
+      rgba(0, 0, 0, .75) 2.1%,
+      #000 3.6%,
+      #000 96.4%,
+      rgba(0, 0, 0, .75) 97.9%,
+      rgba(0, 0, 0, .40) 98.8%,
+      transparent 99.4%,
+      transparent 100%
     );
     -webkit-mask-image: var(--tu-mobile-mask);
     mask-image: var(--tu-mobile-mask);
@@ -695,15 +711,23 @@ a {
     mask-size: 100% 100%;
     -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
-    -webkit-clip-path: inset(0.8% 0 0 0);
-    clip-path: inset(0.8% 0 0 0);
+    -webkit-clip-path: inset(.4% 0 .4% 0);
+    clip-path: inset(.4% 0 .4% 0);
   }
 
-  .tu-momento__media > .mobile-video-edge {
+  .tu-momento__media > .mobile-video-edge:not(.mobile-video-edge--bottom) {
     inset: 0 0 auto;
-    height: 3.5%;
+    height: 2.4%;
     --mobile-edge-mask: linear-gradient(
-      to bottom, #000 0%, #000 34.2857%, transparent 100%
+      to bottom, #000 0%, #000 27%, transparent 100%
+    );
+  }
+
+  .tu-momento__media > .mobile-video-edge--bottom {
+    inset: auto 0 0;
+    height: 2.4%;
+    --mobile-edge-mask: linear-gradient(
+      to top, #000 0%, #000 27%, transparent 100%
     );
   }
 
