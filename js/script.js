@@ -1279,7 +1279,7 @@ const kennNavigateTo = (() => {
 
 
 // Guía contextual: un solo temporizador, sin modificar el scroll ni las animaciones.
-// Aparece 3s después de detenerse en una escena habilitada; se retira al primer gesto.
+// Aparece 1,75s después de detenerse en una escena habilitada; se retira al primer gesto.
 (() => {
   'use strict';
 
@@ -1293,11 +1293,11 @@ const kennNavigateTo = (() => {
     '[data-despues-stage], [data-momento-expand-stage]'
   )];
   const outro = document.querySelector('[data-caracol-outro]');
-  const outroActions = outro ? [...outro.querySelectorAll('.caracol__question, [data-caracol-play]')] : [];
+  const playButton = outro?.querySelector('[data-caracol-play]');
   const menu = document.querySelector('.fullscreen-menu');
   const wipe = document.querySelector('[data-caracol-wipe]');
   const veil = document.querySelector('[data-kenn-navigation-fade]');
-  const delay = 3000;
+  const delay = 1750;
   let timer = 0;
   let touching = false;
 
@@ -1319,6 +1319,22 @@ const kennNavigateTo = (() => {
       veil?.classList.contains('is-active');
   }
 
+  function playIsComplete() {
+    if (!outro || !playButton || playButton.disabled ||
+        playButton.closest('[hidden], [inert]')) return false;
+    const viewport = window.visualViewport;
+    const top = viewport?.offsetTop || 0;
+    const bottom = top + (viewport?.height || window.innerHeight);
+    const rect = playButton.getBoundingClientRect();
+    if (rect.height <= 0 || rect.width <= 0 ||
+        rect.top >= bottom || rect.bottom <= top) return false;
+    const parentStyle = getComputedStyle(outro);
+    const buttonStyle = getComputedStyle(playButton);
+    return parentStyle.visibility === 'visible' && Number(parentStyle.opacity) >= 1 &&
+      buttonStyle.visibility === 'visible' && Number(buttonStyle.opacity) >= 1 &&
+      buttonStyle.pointerEvents !== 'none';
+  }
+
   function isVisibleScene() {
     if (blocked()) return false;
 
@@ -1327,22 +1343,9 @@ const kennNavigateTo = (() => {
     const height = viewport?.height || window.innerHeight;
     if (height <= 0) return false;
     const center = top + height * .5;
-    const bottom = top + height;
-
-    // La pregunta y PLAY tienen prioridad incluso mientras terminan de aparecer.
-    // En la versión estática el outro ocupa solo su altura normal.
-    if (outro && !outro.closest('[hidden]')) {
-      const style = getComputedStyle(outro);
-      if (style.visibility !== 'hidden' && Number(style.opacity) > .005 &&
-          outroActions.some(action => {
-            const rect = action.getBoundingClientRect();
-            const actionStyle = getComputedStyle(action);
-            return rect.height > 0 && rect.top < bottom && rect.bottom > top &&
-              actionStyle.visibility !== 'hidden' && Number(actionStyle.opacity) > .005;
-          })) {
-        return false;
-      }
-    }
+    // La pregunta y el PLAY a medio revelar todavía necesitan scroll.
+    // Solo cede la guía cuando termina la animación y el botón es accionable.
+    if (playIsComplete()) return false;
 
     return scenes.some(scene => {
       if (scene.closest('[hidden], [inert]')) return false;
@@ -1395,6 +1398,16 @@ const kennNavigateTo = (() => {
     [menu, wipe, veil].filter(Boolean).forEach(element => {
       observer.observe(element, { attributes: true, attributeFilter: ['class'] });
     });
+
+    // El scrub de GSAP puede terminar de revelar PLAY tras el último gesto.
+    // No recalculamos la geometría en cada frame: solo si la guía está visible.
+    if (playButton) {
+      const playObserver = new MutationObserver(() => {
+        if (cue.classList.contains('is-visible') && playIsComplete()) hide();
+      });
+      playObserver.observe(playButton, { attributes: true, attributeFilter: ['style', 'disabled'] });
+      playObserver.observe(outro, { attributes: true, attributeFilter: ['style', 'inert', 'class'] });
+    }
   }
 
   // Si GSAP recalcula las escenas sin movimiento (p. ej. carga de imágenes),
