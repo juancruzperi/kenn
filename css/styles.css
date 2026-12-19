@@ -628,7 +628,7 @@ a {
   overflow: hidden;
   pointer-events: none;
   mix-blend-mode: normal;
-  opacity: calc(.82 * var(--kenn-fog-reveal));
+  opacity: calc(.70 * var(--kenn-fog-reveal));
   --kenn-fog-mask: linear-gradient(
     to bottom, transparent 0%, rgba(0, 0, 0, .42) 15%, #000 33%,
     #000 67%, rgba(0, 0, 0, .42) 85%, transparent 100%
