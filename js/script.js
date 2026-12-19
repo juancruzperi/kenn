@@ -946,7 +946,8 @@ const kennNavigateTo = (() => {
   const state = { value: 0 };
   let initial = { width: photo.offsetWidth, height: photo.offsetHeight };
   let initialTopPercent = 57;
-  let titleEnterProgress = 0;
+  const titleEntryState = { value: 0 };
+  const scrubDuration = window.innerWidth < 768 ? 0.75 : 1.0;
 
   // Medir el tamaño provisional real en CSS; es distinto en desktop,
   // mobile y horizontal. Se recalcula al cambiar el viewport.
@@ -966,7 +967,7 @@ const kennNavigateTo = (() => {
   // El título entra al acercarse la sección, antes de fijar la escena.
   // La salida sigue vinculada a la expansión original de la foto.
   const renderTitle = () => {
-    const enter = smoothstep(titleEnterProgress);
+    const enter = smoothstep(titleEntryState.value);
     const exit = smoothstep((state.value - 0.24) / 0.36);
     title.style.opacity = String(enter * (1 - exit));
     title.style.transform = 'translate3d(-50%, ' +
@@ -1012,20 +1013,23 @@ const kennNavigateTo = (() => {
   section.classList.add('is-enhanced');
   measureInitial();
 
-  // Entrada independiente: termina de revelarse antes de que llegue la foto,
-  // sin adelantar el pin ni modificar la duración de la expansión.
-  const updateTitleEnter = (trigger) => {
-    titleEnterProgress = trigger.progress;
-    renderTitle();
-  };
-  const titleEntry = window.ScrollTrigger.create({
-    trigger: section,
-    start: 'top 95%',
-    end: 'top 72%',
-    onUpdate: updateTitleEnter,
-    onRefresh: updateTitleEnter,
+  // Mismo fade-up original: 30 px, smoothstep y scrub de la escena.
+  // Solo desplazamos su inicio para que ocurra con el título ya en pantalla,
+  // un poco antes de fijar la sección. Conservamos la distancia original
+  // de scroll de entrada (16 % del recorrido de 2.3 alturas de viewport).
+  window.gsap.to(titleEntryState, {
+    value: 1,
+    ease: 'none',
+    onUpdate: renderTitle,
+    scrollTrigger: {
+      trigger: section,
+      start: 'top 40%',
+      end: () => '+=' + Math.round(Math.max(window.innerHeight, 480) * 2.3 * 0.16),
+      scrub: scrubDuration,
+      invalidateOnRefresh: true,
+      onRefresh: renderTitle,
+    },
   });
-  updateTitleEnter(titleEntry);
 
   // El 16 % final es una pausa con la fotografía ya en fullscreen.
   const tween = window.gsap.to(state, {
@@ -1038,7 +1042,7 @@ const kennNavigateTo = (() => {
       end: () => '+=' + Math.round(Math.max(window.innerHeight, 480) * 2.3),
       pin: stage,
       pinSpacing: true,
-      scrub: window.innerWidth < 768 ? 0.75 : 1.0,
+      scrub: scrubDuration,
       anticipatePin: 1,
       invalidateOnRefresh: true,
       onRefreshInit: measureInitial,
