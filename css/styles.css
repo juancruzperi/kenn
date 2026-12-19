@@ -684,6 +684,8 @@ a {
 .tu-momento__intro {
   position: absolute;
   inset: 0 0 auto;
+  top: clamp(24px, 3.5vh, 36px);
+  top: clamp(24px, 3.5svh, 36px);
   z-index: 3;
   display: flex;
   align-items: center;
@@ -857,8 +859,8 @@ a {
 
   /* Desplazar la base del título sin alterar su animación por scroll. */
   .tu-momento__intro {
-    top: clamp(2.5rem, 7.5vh, 3.75rem);
-    top: clamp(2.5rem, 7.5svh, 3.75rem);
+    top: calc(clamp(2.5rem, 7.5vh, 3.75rem) + 10px);
+    top: calc(clamp(2.5rem, 7.5svh, 3.75rem) + 10px);
   }
 
   .tu-momento__title {
@@ -880,8 +882,8 @@ a {
 
 @media (max-width: 767px) and (max-height: 480px) and (orientation: landscape) {
   .tu-momento__intro {
-    top: clamp(.75rem, 4vh, 1.5rem);
-    top: clamp(.75rem, 4svh, 1.5rem);
+    top: calc(clamp(.75rem, 4vh, 1.5rem) + 6px);
+    top: calc(clamp(.75rem, 4svh, 1.5rem) + 6px);
   }
 }
 
