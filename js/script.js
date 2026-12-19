@@ -1144,6 +1144,8 @@ const kennNavigateTo = (() => {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Solo en mobile vertical se superponen los mensajes; desktop mantiene su grilla.
   const mobileStack = window.matchMedia('(max-width: 767px) and (orientation: portrait)');
+  let stackStep = 42;
+  let stackSide = 6;
   const clamp = (value) => Math.max(0, Math.min(1, value));
   const smooth = (value) => {
     const t = clamp(value);
@@ -1191,22 +1193,22 @@ const kennNavigateTo = (() => {
     gallery.style.opacity = String(galleryVisible);
     gallery.style.visibility = galleryVisible > 0.003 ? 'visible' : 'hidden';
     const stacked = mobileStack.matches;
-    // Cinco franjas visibles en la pila completa, sin invadir el encabezado.
-    // Debe coincidir con --despues-stack-step definido para mobile en CSS.
-    const stackStep = Math.min(28, Math.max(18, window.innerHeight * 0.03));
+    // El paso de la pila se mide en refresh, no en cada frame de scroll.
     cards.forEach((card, index) => {
       // Conservamos el mismo orden y los mismos momentos de aparición.
       const appearAt = 0.369 + index * 0.046;
       const appear = smooth((progress - appearAt) / 0.029);
       card.style.opacity = String(appear);
       if (stacked) {
-        // La burbuja nueva queda delante y 18–28 px más abajo:
-        // se conserva la parte superior de los mensajes anteriores.
+        // Cada mensaje nuevo queda delante y más abajo, con un pequeño
+        // escalonado lateral que ayuda a distinguir los contornos.
         const offsetY = (index - (cards.length - 1) / 2) * stackStep +
-          (1 - appear) * 26;
+          (1 - appear) * 16;
+        const offsetX = index % 2 === 0 ? -stackSide : stackSide;
         card.style.zIndex = String(index + 1);
         card.style.transform =
-          'translate3d(-50%, calc(-50% + ' + offsetY.toFixed(2) + 'px), 0) ' +
+          'translate3d(calc(-50% + ' + offsetX.toFixed(2) + 'px), calc(-50% + ' +
+          offsetY.toFixed(2) + 'px), 0) ' +
           'scale(' + (0.96 + 0.04 * appear).toFixed(4) + ')';
       } else {
         // Desktop y mobile apaisado: disposición en grilla sin cambios.
@@ -1233,6 +1235,18 @@ const kennNavigateTo = (() => {
     const gap = Math.max(20, Math.round(stage.clientHeight * 0.024));
     const safeTop = Math.ceil(header.offsetTop + header.offsetHeight + gap);
     stage.style.setProperty('--despues-safe-top', safeTop + 'px');
+
+    if (mobileStack.matches && cards.length) {
+      // La burbuja ocupa ~70% de su lienzo transparente 2:1.
+      // Reservamos margen extra para las sombras y la entrada animada.
+      const available = gallery.clientHeight;
+      const cardHeight = cards[0].offsetHeight;
+      if (available > 0 && cardHeight > 0) {
+        stackStep = Math.max(0, Math.min(76,
+          (available - cardHeight * .74 - 24) / Math.max(1, cards.length - 1)));
+        stackSide = Math.min(7, gallery.clientWidth * .018);
+      }
+    }
   }
 
   let initialized = false;

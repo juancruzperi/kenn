@@ -3327,18 +3327,17 @@ a {
   .fase-despues.is-enhanced .fase-despues__testimonio:nth-child(6) { grid-column: 2; grid-row: 3; }
 }
 
-/* Mobile vertical: pila de seis burbujas grandes.
-   Cada nueva burbuja tapa parte de la anterior, dejando visible su borde superior.
-   El cálculo de altura reserva espacio para cinco desplazamientos y el título. */
+/* Mobile vertical: pila extendida, con espacio reservado para la guía inferior.
+   Se conserva la superposición, pero se aprovecha la altura disponible. */
 @media (max-width: 767px) and (orientation: portrait) {
   .fase-despues.is-enhanced .fase-despues__testimonios {
     display: block;
-    width: min(calc(100% - 2 * var(--page-gutter)), 460px);
-    --despues-stack-step: clamp(18px, 3svh, 28px);
-    --despues-card-width: min(100%, 430px,
-      calc((100svh - var(--despues-safe-top, 24svh)
-        - clamp(1rem, 3svh, 1.7rem)
-        - clamp(90px, 15svh, 140px) - 20px) * 1.75));
+    width: min(calc(100% - 1rem), 460px);
+    --despues-stack-bottom: clamp(4.6rem, 11svh, 6.2rem);
+    bottom: var(--despues-stack-bottom);
+    --despues-card-width: min(calc(100% - 10px), 430px,
+      max(120px, calc((100svh - var(--despues-safe-top, 24svh)
+        - var(--despues-stack-bottom)) * .98)));
   }
 
   .fase-despues.is-enhanced .fase-despues__testimonio,
@@ -3351,7 +3350,7 @@ a {
     width: var(--despues-card-width);
     max-width: 100%;
     max-height: 100%;
-    aspect-ratio: 1.75 / 1;
+    aspect-ratio: 2 / 1;
   }
 
   /* Solo mobile vertical: la sombra sigue el contorno real de la burbuja
@@ -3361,9 +3360,10 @@ a {
   }
 
   .fase-despues.is-enhanced .fase-despues__testimonio--preview img {
-    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .8))
-            drop-shadow(0 7px 9px rgba(0, 0, 0, .7))
-            drop-shadow(0 0 1px rgba(229, 233, 250, .25));
+    object-fit: contain;
+    filter: drop-shadow(0 -1px .5px rgba(180, 190, 214, .48))
+            drop-shadow(0 2px 2px rgba(0, 0, 0, .8))
+            drop-shadow(0 5px 7px rgba(0, 0, 0, .55));
   }
 }
 
