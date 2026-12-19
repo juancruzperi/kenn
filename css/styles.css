@@ -2099,6 +2099,38 @@ a {
   }
 }
 
+/* Refuerzo en mobile vertical: la frase, el título y la foto forman
+   una sola secuencia, con menos espacio entre ellos. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .servicios {
+    padding-bottom: clamp(.375rem, 1.8vw, .75rem);
+  }
+
+  .momento-expand__title {
+    top: clamp(1.25rem, 3.6svh, 2.25rem);
+    font-size: clamp(2.4rem, 10.8vw, 4.25rem);
+  }
+
+  .momento-expand__photo {
+    --momento-photo-start: 39%;
+  }
+}
+
+/* En pantallas más bajas, reservar un poco de margen para el fade-up
+   sin recuperar el gran espacio anterior. */
+@media (max-width: 767px) and (max-height: 620px) and (orientation: portrait) {
+  .momento-expand__photo {
+    --momento-photo-start: 40%;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 500px) and (orientation: portrait),
+       (min-width: 500px) and (max-width: 767px) and (max-height: 720px) and (orientation: portrait) {
+  .momento-expand__photo {
+    --momento-photo-start: 42%;
+  }
+}
+
 @media (max-height: 480px) and (orientation: landscape) {
   .momento-expand__stage { min-height: 0; }
 
