@@ -7,11 +7,11 @@
     <title>Kenn</title>
     <link rel="icon" type="image/png" sizes="256x256" href="assets/favicon-kenn-k.png?v=1">
     <link rel="shortcut icon" type="image/x-icon" href="favicon.ico?v=1">
-    <link rel="stylesheet" href="css/styles.css?v=guia-contextual-20261219">
+    <link rel="stylesheet" href="css/styles.css?v=humo-union-20261219">
     <!-- GSAP y ScrollTrigger: zoom del video sincronizado con el scroll. -->
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js" defer></script>
-    <script src="js/script.js?v=guia-play-1750-20261219" defer></script>
+    <script src="js/script.js?v=humo-union-20261219" defer></script>
   </head>
   <body>
     <header class="site-header" data-header>
@@ -63,6 +63,11 @@
           <span class="hero__scroll-arrows" aria-hidden="true"><span></span><span></span></span>
         </a>
       </section>
+
+      <!-- Niebla ambiental entre los videos: no reserva altura ni bloquea gestos. -->
+      <div class="kenn-video-fog" data-video-fog aria-hidden="true">
+        <div class="kenn-video-fog__visual" data-video-fog-visual></div>
+      </div>
 
       <!-- TU MOMENTO: título superpuesto y disolución sobre el fondo ambiental.
            El video entra completo por el desplazamiento natural, sin recortes animados. -->

@@ -251,6 +251,17 @@ const kennNavigateTo = (() => {
   const media = hero.querySelector('.hero__media');
   const video = hero.querySelector('.hero__video');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const fog = document.querySelector('[data-video-fog]');
+  const fogVisual = fog?.querySelector('[data-video-fog-visual]');
+  // La niebla no se anima fuera del viewport; no altera la reproducción.
+  if (fogVisual && 'IntersectionObserver' in window) {
+    const fogObserver = new IntersectionObserver(entries => {
+      fog.classList.toggle('is-in-view', entries[0].isIntersecting);
+    }, { threshold: 0 });
+    fogObserver.observe(fogVisual);
+  } else if (fog) {
+    fog.classList.add('is-in-view');
+  }
 
   // La guía también funciona como atajo opcional, sin interferir con el gesto.
   const cue = hero.querySelector('[data-hero-scroll-cue]');
@@ -270,6 +281,7 @@ const kennNavigateTo = (() => {
     let cueFrame = 0;
     let previousOpacity = -1;
     let previousRest = -1;
+    let previousFogReveal = -1;
 
     const updateCue = () => {
       cueFrame = 0;
@@ -285,6 +297,13 @@ const kennNavigateTo = (() => {
       if (rest !== previousRest) {
         previousRest = rest;
         hero.style.setProperty('--hero-intro-rest', rest.toFixed(4));
+      }
+      // Preservar exactamente la primera pantalla. La niebla solo se
+      // descubre al bajar, después de que desaparezca la guía inicial.
+      const fogReveal = reducedMotion.matches ? Number(y > fadeDistance) : 1 - rest;
+      if (fog && fogReveal !== previousFogReveal) {
+        previousFogReveal = fogReveal;
+        fog.style.setProperty('--kenn-fog-reveal', fogReveal.toFixed(4));
       }
       if (opacity === previousOpacity) return;
       previousOpacity = opacity;
