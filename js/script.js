@@ -946,6 +946,7 @@ const kennNavigateTo = (() => {
   const state = { value: 0 };
   let initial = { width: photo.offsetWidth, height: photo.offsetHeight };
   let initialTopPercent = 57;
+  let titleEnterProgress = 0;
 
   // Medir el tamaño provisional real en CSS; es distinto en desktop,
   // mobile y horizontal. Se recalcula al cambiar el viewport.
@@ -962,20 +963,25 @@ const kennNavigateTo = (() => {
     photo.style.height = currentHeight;
   };
 
+  // El título entra al acercarse la sección, antes de fijar la escena.
+  // La salida sigue vinculada a la expansión original de la foto.
+  const renderTitle = () => {
+    const enter = smoothstep(titleEnterProgress);
+    const exit = smoothstep((state.value - 0.24) / 0.36);
+    title.style.opacity = String(enter * (1 - exit));
+    title.style.transform = 'translate3d(-50%, ' +
+      (30 * (1 - enter) - 45 * exit).toFixed(2) + 'px, 0)';
+  };
+
   const render = () => {
     const progress = state.value;
-    const enter = smoothstep(progress / 0.16);
-    const exit = smoothstep((progress - 0.24) / 0.36);
     const expand = smoothstep((progress - 0.15) / 0.69);
 
     // Medimos la escena una vez por render, antes de cambiar los estilos.
     const stageWidth = stage.clientWidth;
     const stageHeight = stage.clientHeight;
 
-    // Presentación y desaparición del título (Fade Up -> Fade Out).
-    title.style.opacity = String(enter * (1 - exit));
-    title.style.transform = 'translate3d(-50%, ' +
-      (30 * (1 - enter) - 45 * exit).toFixed(2) + 'px, 0)';
+    renderTitle();
 
     const width = Number((initial.width + (stageWidth - initial.width) * expand).toFixed(2));
     const height = Number((initial.height + (stageHeight - initial.height) * expand).toFixed(2));
@@ -1005,6 +1011,21 @@ const kennNavigateTo = (() => {
 
   section.classList.add('is-enhanced');
   measureInitial();
+
+  // Entrada independiente: termina de revelarse antes de que llegue la foto,
+  // sin adelantar el pin ni modificar la duración de la expansión.
+  const updateTitleEnter = (trigger) => {
+    titleEnterProgress = trigger.progress;
+    renderTitle();
+  };
+  const titleEntry = window.ScrollTrigger.create({
+    trigger: section,
+    start: 'top 95%',
+    end: 'top 72%',
+    onUpdate: updateTitleEnter,
+    onRefresh: updateTitleEnter,
+  });
+  updateTitleEnter(titleEntry);
 
   // El 16 % final es una pausa con la fotografía ya en fullscreen.
   const tween = window.gsap.to(state, {
