@@ -269,10 +269,23 @@ const kennNavigateTo = (() => {
     const fadeDistance = 60;
     let cueFrame = 0;
     let previousOpacity = -1;
+    let previousRest = -1;
 
     const updateCue = () => {
       cueFrame = 0;
-      const opacity = Math.max(0, 1 - Math.max(0, window.scrollY) / fadeDistance);
+      const y = Math.max(0, window.scrollY);
+      const opacity = Math.max(0, 1 - y / fadeDistance);
+      // Restituimos la composición inicial mientras se lee la guía.
+      // Después de desaparecer, se acorta la disolución del primer video,
+      // sin cambiar el alto reservado ni el comportamiento de TU MOMENTO.
+      const travel = Math.min(200, Math.max(100, window.innerHeight * .22));
+      const progress = reducedMotion.matches ? 0 :
+        Math.max(0, Math.min(1, (y - fadeDistance) / travel));
+      const rest = 1 - progress * progress * (3 - 2 * progress);
+      if (rest !== previousRest) {
+        previousRest = rest;
+        hero.style.setProperty('--hero-intro-rest', rest.toFixed(4));
+      }
       if (opacity === previousOpacity) return;
       previousOpacity = opacity;
       cue.style.opacity = String(opacity);
@@ -288,6 +301,8 @@ const kennNavigateTo = (() => {
 
     window.addEventListener('scroll', scheduleCue, { passive: true });
     window.addEventListener('pageshow', updateCue);
+    window.addEventListener('resize', scheduleCue, { passive: true });
+    reducedMotion.addEventListener('change', updateCue);
     updateCue();
   }
 

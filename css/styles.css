@@ -138,10 +138,11 @@ a {
 .menu-toggle[aria-expanded="true"] span span:last-child { transform: rotate(-45deg); }
 
 /* Hero «EL MOMENTO» -----------------------------------------------------
-   Video a 100svh en ambos formatos; un pequeño respiro solo en desktop.
-   La disolución corta protege la transición y el indicador.
+   La composición inicial deja el indicador debajo del video. Al bajar,
+   su disolución termina junto a TU MOMENTO sin mover la sección.
 ------------------------------------------------------------------------ */
 .hero {
+  --hero-intro-rest: 1;
   position: relative;
   min-height: 100vh;
   min-height: 100svh;
@@ -169,15 +170,16 @@ a {
    La máscara queda fija al contenedor: el zoom solo mueve el video. */
 .hero__dissolve {
   position: absolute;
-  inset: 0;
+  inset: 0 0 calc(12% * var(--hero-intro-rest));
   overflow: hidden;
   --hero-dissolve-mask: linear-gradient(
     to bottom,
     #000 0%,
-    #000 94%,
-    rgba(0, 0, 0, .86) 95%,
-    rgba(0, 0, 0, .50) 97%,
-    rgba(0, 0, 0, .10) 99%,
+    #000 calc(94% - 36% * var(--hero-intro-rest)),
+    rgba(0, 0, 0, .84) calc(95% - 25% * var(--hero-intro-rest)),
+    rgba(0, 0, 0, .62) calc(96.5% - 16.5% * var(--hero-intro-rest)),
+    rgba(0, 0, 0, .35) calc(98% - 8% * var(--hero-intro-rest)),
+    rgba(0, 0, 0, .08) calc(99.2% - 2.2% * var(--hero-intro-rest)),
     transparent 100%
   );
   -webkit-mask-image: var(--hero-dissolve-mask);
@@ -369,7 +371,7 @@ a {
   /* La superficie de video no llega físicamente a la unión.
      Compensamos la altura interna para conservar encuadre y zoom. */
   .hero__dissolve {
-    inset: 0 0 .65%;
+    inset: 0 0 calc(.65% + 4.35% * var(--hero-intro-rest));
     -webkit-mask-image: none;
     mask-image: none;
   }
@@ -377,7 +379,7 @@ a {
   .hero__visual,
   .hero__shade {
     bottom: auto;
-    height: 100.6542526%;
+    height: calc(100.6542526% + 4.6089053% * var(--hero-intro-rest));
   }
 
   /* Capa de seguridad independiente del video acelerado. La textura
@@ -404,9 +406,9 @@ a {
 
   .hero__media > .mobile-video-edge {
     inset: auto 0 0;
-    height: 2.8%;
+    height: calc(2.8% + 9.2% * var(--hero-intro-rest));
     --mobile-edge-mask: linear-gradient(
-      to bottom, transparent 0%, #000 70%, #000 100%
+      to bottom, transparent 0%, #000 calc(70% - 32.5% * var(--hero-intro-rest)), #000 100%
     );
   }
 
@@ -415,11 +417,12 @@ a {
     --hero-mobile-mask: linear-gradient(
       to bottom,
       #000 0%,
-      #000 95.5%,
-      rgba(0, 0, 0, .88) 96.5%,
-      rgba(0, 0, 0, .48) 98%,
-      rgba(0, 0, 0, .10) 99%,
-      transparent 99.35%,
+      #000 calc(95.5% - 23.5% * var(--hero-intro-rest)),
+      rgba(0, 0, 0, .88) calc(96.5% - 16.5% * var(--hero-intro-rest)),
+      rgba(0, 0, 0, .65) calc(97.5% - 12.5% * var(--hero-intro-rest)),
+      rgba(0, 0, 0, .32) calc(98.5% - 9.5% * var(--hero-intro-rest)),
+      rgba(0, 0, 0, .08) calc(99% - 7% * var(--hero-intro-rest)),
+      transparent calc(99.35% - 5.85% * var(--hero-intro-rest)),
       transparent 100%
     );
     -webkit-mask-image: var(--hero-mobile-mask);
@@ -431,8 +434,8 @@ a {
     mask-repeat: no-repeat;
     /* El borde físico queda dentro de la zona transparente, incluso
        cuando el zoom llega a 1.08. El fondo real aparece por debajo. */
-    -webkit-clip-path: inset(0 0 .45% 0);
-    clip-path: inset(0 0 .45% 0);
+    -webkit-clip-path: inset(0 0 calc(.45% + 5.05% * var(--hero-intro-rest)) 0);
+    clip-path: inset(0 0 calc(.45% + 5.05% * var(--hero-intro-rest)) 0);
   }
 
   .hero__title {
