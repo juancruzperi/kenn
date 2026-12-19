@@ -2697,12 +2697,22 @@ a {
   }
 
   .historia-cta__link.kenn-play-link {
-    --cta-arrow-width: clamp(30px, 7.5vw, 40px);
+    --cta-arrow-width: clamp(24px, 7.5vw, 40px);
     margin-top: clamp(2rem, 4.3svh, 2.75rem);
     padding-block: 0.45rem 0.75rem;
-    font-size: clamp(2rem, 7.8vw, 2.7rem);
-    gap: clamp(.75rem, 3vw, 1.25rem);
+    font-size: clamp(1.5rem, 8.6vw, 2.7rem);
+    gap: clamp(.65rem, 3vw, 1.25rem);
+    width: max-content;
+    max-width: 100%;
+    flex-wrap: nowrap;
+    white-space: nowrap;
   }
+
+  .historia-cta__link .kenn-play-link__text {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
   .historia-cta__link .kenn-play-link__arrow {
     width: var(--cta-arrow-width);
   }
