@@ -1151,13 +1151,13 @@ a {
   overflow: hidden;
   /* Retrato protagonista: luz fría, acorde a las luces de la propia foto.
      El resplandor exterior acompaña el fade-up sin animaciones adicionales. */
-  border: 1px solid rgba(177, 211, 255, .62);
+  border: 1px solid rgba(177, 211, 255, .52);
   border-radius: 5px;
   background: #10183c;
   box-shadow:
-    0 0 8px rgba(170, 211, 255, .50),
-    0 0 26px rgba(76, 137, 255, .45),
-    0 0 64px rgba(51, 89, 239, .28),
+    0 0 14px rgba(170, 211, 255, .32),
+    0 0 38px rgba(76, 137, 255, .39),
+    0 0 84px rgba(51, 89, 239, .26),
     0 20px 65px rgba(0, 0, 0, .26);
 }
 
@@ -1228,6 +1228,43 @@ a {
 
 .experiencia-kenn__media.experiencia-kenn__reveal {
   transition-delay: 300ms;
+}
+
+/* Una respuesta muy sutil al mouse (no a los toques): el retrato
+   parece levantarse, con la misma luz fría pero un poco más intensa.
+   scale/translate no pisan el transform de aparición original. */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .experiencia-kenn__media.experiencia-kenn__reveal {
+    scale: 1;
+    translate: 0 0;
+    transition:
+      scale 400ms var(--motion-ease),
+      translate 400ms var(--motion-ease),
+      box-shadow 450ms ease,
+      border-color 450ms ease;
+  }
+
+  .experiencia-kenn.has-intro-reveal .experiencia-kenn__media.experiencia-kenn__reveal {
+    transition:
+      opacity 880ms cubic-bezier(.22, 1, .36, 1) 300ms,
+      transform 950ms cubic-bezier(.22, 1, .36, 1) 300ms,
+      scale 400ms var(--motion-ease),
+      translate 400ms var(--motion-ease),
+      box-shadow 450ms ease,
+      border-color 450ms ease;
+  }
+
+  .experiencia-kenn:not(.has-intro-reveal) .experiencia-kenn__media:hover,
+  .experiencia-kenn.is-visible .experiencia-kenn__media:hover {
+    scale: 1.018;
+    translate: 0 -3px;
+    border-color: rgba(194, 222, 255, .68);
+    box-shadow:
+      0 0 18px rgba(170, 211, 255, .43),
+      0 0 48px rgba(76, 137, 255, .50),
+      0 0 92px rgba(51, 89, 239, .32),
+      0 24px 65px rgba(0, 0, 0, .30);
+  }
 }
 
 /* Desktop: la foto ocupa el mismo ancho útil que el bloque ANTES (hasta
@@ -1308,9 +1345,9 @@ a {
     width: min(100%, 315px);
     aspect-ratio: 4 / 5;
     box-shadow:
-      0 0 7px rgba(170, 211, 255, .45),
-      0 0 20px rgba(76, 137, 255, .40),
-      0 0 42px rgba(51, 89, 239, .24),
+      0 0 11px rgba(170, 211, 255, .29),
+      0 0 28px rgba(76, 137, 255, .34),
+      0 0 54px rgba(51, 89, 239, .22),
       0 14px 38px rgba(0, 0, 0, .26);
   }
 
