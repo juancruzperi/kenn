@@ -1149,10 +1149,29 @@ a {
   width: min(100%, 660px);
   aspect-ratio: 3 / 2;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, .18);
+  /* Retrato protagonista: luz fría, acorde a las luces de la propia foto.
+     El resplandor exterior acompaña el fade-up sin animaciones adicionales. */
+  border: 1px solid rgba(177, 211, 255, .62);
   border-radius: 5px;
   background: #10183c;
-  box-shadow: 0 20px 65px rgba(0, 0, 0, .22);
+  box-shadow:
+    0 0 8px rgba(170, 211, 255, .50),
+    0 0 26px rgba(76, 137, 255, .45),
+    0 0 64px rgba(51, 89, 239, .28),
+    0 20px 65px rgba(0, 0, 0, .26);
+}
+
+/* Una viñeta muy leve en los bordes guía la mirada hacia Kenn.
+   No toca los archivos de las fotos ni modifica su encuadre. */
+.experiencia-kenn__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 55% 46%,
+    transparent 44%, rgba(3, 8, 28, .08) 70%, rgba(3, 8, 28, .23) 100%);
 }
 
 .experiencia-kenn__picture,
@@ -1288,6 +1307,16 @@ a {
   .experiencia-kenn__media {
     width: min(100%, 315px);
     aspect-ratio: 4 / 5;
+    box-shadow:
+      0 0 7px rgba(170, 211, 255, .45),
+      0 0 20px rgba(76, 137, 255, .40),
+      0 0 42px rgba(51, 89, 239, .24),
+      0 14px 38px rgba(0, 0, 0, .26);
+  }
+
+  .experiencia-kenn__media::after {
+    background: radial-gradient(ellipse at 50% 45%,
+      transparent 50%, rgba(3, 8, 28, .07) 75%, rgba(3, 8, 28, .18) 100%);
   }
 
   .experiencia-kenn__placeholder-label {
