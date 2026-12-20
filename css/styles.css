@@ -997,6 +997,23 @@ a {
   }
 }
 
+/* Hover deliberado en desktop. Las variables se componen al final del
+   transform del caracol, conservando su geometría y la versión mobile. */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .caracol.is-enhanced .caracol__card {
+    --kenn-card-lift-y: 0px;
+    --kenn-card-lift-z: 0px;
+    --kenn-card-lift-scale: 1;
+    transition: box-shadow 340ms ease;
+  }
+  .caracol.is-enhanced .caracol__gallery.is-hover-ready .caracol__card.is-hover-target {
+    pointer-events: auto;
+  }
+  .caracol.is-enhanced .caracol__card.is-lifted {
+    box-shadow: 0 24px 52px rgba(0, 0, 0, .56);
+  }
+}
+
 /* La versión 3D comparte una escena de 100svh durante el recorrido. */
 .caracol.is-enhanced .caracol__stage {
   position: relative; height: 100vh; height: 100svh;

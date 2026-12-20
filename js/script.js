@@ -663,6 +663,107 @@ const kennNavigateTo = (() => {
   if (services) services.classList.add('is-delayed-reveal');
   outro.inert = true;
 
+  // Elevación opcional de una foto: solo mouse de escritorio, sin
+  // modificar las coordenadas ni el ritmo de la espiral.
+  const liftMedia = window.matchMedia(
+    '(min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
+  );
+  const LIFT_DELAY = 500;
+  let mousePoint = null;
+  let pendingLift = null;
+  let liftedCard = null;
+  let liftTimer = null;
+  let settleTimer = null;
+  let hoverGalleryReady = false;
+  let previousProgress = null;
+
+  function animateLift(card, active) {
+    card.classList.toggle('is-lifted', active);
+    window.gsap.to(card, {
+      '--kenn-card-lift-y': active ? '-7px' : '0px',
+      '--kenn-card-lift-z': active ? '28px' : '0px',
+      '--kenn-card-lift-scale': active ? 1.12 : 1,
+      duration: active ? 0.34 : 0.23,
+      ease: 'power2.out',
+      overwrite: 'auto',
+    });
+  }
+
+  function clearLift() {
+    if (liftTimer !== null) window.clearTimeout(liftTimer);
+    liftTimer = null;
+    pendingLift = null;
+    if (liftedCard) {
+      animateLift(liftedCard, false);
+      liftedCard = null;
+    }
+  }
+
+  function cardUnderMouse() {
+    if (!liftMedia.matches || !hoverGalleryReady || !mousePoint) return null;
+    const hit = document.elementFromPoint(mousePoint.x, mousePoint.y);
+    const card = hit?.closest('[data-caracol-card]');
+    return card && gallery.contains(card) && card.classList.contains('is-hover-target')
+      ? card : null;
+  }
+
+  function considerLift() {
+    if (settleTimer !== null) return;
+    const card = cardUnderMouse();
+    if (!card) {
+      clearLift();
+      return;
+    }
+    if (card === liftedCard || card === pendingLift) return;
+    clearLift();
+    pendingLift = card;
+    // Mover el mouse dentro de la misma foto no reinicia la espera.
+    liftTimer = window.setTimeout(() => {
+      liftTimer = null;
+      pendingLift = null;
+      if (settleTimer === null && cardUnderMouse() === card) {
+        liftedCard = card;
+        animateLift(card, true);
+      }
+    }, LIFT_DELAY);
+  }
+
+  function cancelLiftWhileMoving() {
+    clearLift();
+    if (settleTimer !== null) window.clearTimeout(settleTimer);
+    settleTimer = null;
+    // No volver a levantar una foto hasta que termine la inercia del
+    // scroll; después empieza una nueva espera completa de 500 ms.
+    if (liftMedia.matches && mousePoint && hoverGalleryReady) {
+      settleTimer = window.setTimeout(() => {
+        settleTimer = null;
+        considerLift();
+      }, 100);
+    }
+  }
+
+  function forgetMouse() {
+    mousePoint = null;
+    cancelLiftWhileMoving();
+  }
+
+  window.addEventListener('pointermove', (event) => {
+    if (!liftMedia.matches || event.pointerType !== 'mouse') {
+      if (mousePoint) forgetMouse();
+      return;
+    }
+    mousePoint = { x: event.clientX, y: event.clientY };
+    considerLift();
+  }, { passive: true });
+  window.addEventListener('pointerout', (event) => {
+    if (!event.relatedTarget) forgetMouse();
+  }, { passive: true });
+  window.addEventListener('blur', forgetMouse);
+  window.addEventListener('scroll', cancelLiftWhileMoving, { passive: true });
+  window.addEventListener('wheel', cancelLiftWhileMoving, { passive: true });
+  window.addEventListener('resize', forgetMouse, { passive: true });
+  liftMedia.addEventListener?.('change', forgetMouse);
+
   // ESCALERA CARACOL: los escalones son fotografías dispuestas alrededor
   // de un eje vertical. Cada fotografía ocupa una altura diferente.
   // El scroll desciende por la escalera: las próximas fotos quedan
@@ -692,7 +793,10 @@ const kennNavigateTo = (() => {
       card.style.transform =
         'translate3d(calc(-50% + ' + x.toFixed(2) + 'px), calc(-50% + ' +
         y.toFixed(2) + 'px), ' + z.toFixed(2) + 'px) ' +
-        'rotateY(' + facing.toFixed(2) + 'deg) scale(' + scale.toFixed(3) + ')';
+        'rotateY(' + facing.toFixed(2) + 'deg) scale(' + scale.toFixed(3) + ')' +
+        (liftMedia.matches
+          ? ' translate3d(0, var(--kenn-card-lift-y, 0px), var(--kenn-card-lift-z, 0px)) scale(var(--kenn-card-lift-scale, 1))'
+          : '');
 
       // Los escalones más próximos tapan naturalmente los del fondo.
       card.style.zIndex = String(Math.round(z + 1500));
@@ -703,6 +807,9 @@ const kennNavigateTo = (() => {
       // Cada escalón se materializa ligeramente después del anterior.
       const reveal = ease((entrance - index * 0.055) / 0.7);
       card.style.opacity = String(proximity * reveal);
+      if (liftMedia.matches) {
+        card.classList.toggle('is-hover-target', proximity * reveal >= 0.85);
+      }
     });
   }
 
@@ -733,6 +840,14 @@ const kennNavigateTo = (() => {
     gallery.style.visibility = galleryOpacity > 0.005 ? 'visible' : 'hidden';
     gallery.style.transform = 'scale(' + (1.04 - 0.04 * entry - 0.06 * retreat).toFixed(4) + ')';
     renderSpiral(clamp((progress - 0.35) / 0.43), retreat, entry);
+
+    if (liftMedia.matches) {
+      // Solo durante la galería estable, nunca en el texto ni al salir.
+      hoverGalleryReady = progress >= 0.435 && progress < 0.775;
+      gallery.classList.toggle('is-hover-ready', hoverGalleryReady);
+      if (!hoverGalleryReady || previousProgress !== progress) cancelLiftWhileMoving();
+    }
+    previousProgress = progress;
 
     // 3. Se aleja la escalera; primero aparece la pregunta y después PLAY.
     const outroPhase = ease((progress - 0.855) / 0.085);
