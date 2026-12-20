@@ -1224,6 +1224,17 @@ a {
   }
 }
 
+/* En notebooks no basta con limitar el ancho: el encuadre 3:2
+   también debe entrar completo en la altura útil de la pantalla.
+   Hasta el 82% de esa altura, sin cambiar proporción ni recorte.
+   Los viewports altos conservan el máximo original de 1160px. */
+@media (min-width: 768px) and (min-height: 481px) {
+  .experiencia-kenn__media {
+    max-width: min(1160px, 123vh);
+    max-width: min(1160px, 123svh);
+  }
+}
+
 @media (max-width: 767px) {
   /* Solo después de abrir PLAY: aprovechamos el espacio libre al pie
      de la escena fijada, sin acortar el pin ni tapar el botón.
