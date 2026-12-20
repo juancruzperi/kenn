@@ -668,7 +668,7 @@ const kennNavigateTo = (() => {
   const liftMedia = window.matchMedia(
     '(min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
   );
-  const LIFT_DELAY = 500;
+  const LIFT_DELAY = 300;
   let mousePoint = null;
   let pendingLift = null;
   let liftedCard = null;
@@ -733,7 +733,7 @@ const kennNavigateTo = (() => {
     if (settleTimer !== null) window.clearTimeout(settleTimer);
     settleTimer = null;
     // No volver a levantar una foto hasta que termine la inercia del
-    // scroll; después empieza una nueva espera completa de 500 ms.
+    // scroll; después empieza una nueva espera completa de 300 ms.
     if (liftMedia.matches && mousePoint && hoverGalleryReady) {
       settleTimer = window.setTimeout(() => {
         settleTimer = null;
