@@ -1452,7 +1452,7 @@ const kennNavigateTo = (() => {
   const menu = document.querySelector('.fullscreen-menu');
   const wipe = document.querySelector('[data-caracol-wipe]');
   const veil = document.querySelector('[data-kenn-navigation-fade]');
-  const delay = 1000;
+  const delay = 600;
   let timer = 0;
   let touching = false;
 
