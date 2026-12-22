@@ -554,7 +554,8 @@ const kennNavigateTo = (() => {
   const destination = document.querySelector('[data-caracol-destino]');
   const services = document.querySelector('[data-servicios]');
   const wipe = document.querySelector('[data-caracol-wipe]');
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const shutterMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const reduceMotion = shutterMotion.matches;
   const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
   const ease = (value) => {
     const t = clamp(value);
@@ -608,7 +609,7 @@ const kennNavigateTo = (() => {
     }
     destination.scrollIntoView({
       // El salto se hace detrás del velo azul, sin mostrar secciones intermedias.
-      behavior: (instant || reduceMotion) ? 'instant' : 'smooth',
+      behavior: (instant || shutterMotion.matches) ? 'instant' : 'smooth',
       block: 'start',
     });
     const heading = destination.querySelector('h2');
@@ -618,26 +619,146 @@ const kennNavigateTo = (() => {
     }
   }
 
-  play.addEventListener('click', () => {
-    if (transitionPending) return;
-    if (reduceMotion || !wipe) {
-      goToSecret();
+  // FORMA editorial shutter: 6 filas, 450 ms por fila y 55 ms de desfase.
+  // Los dos movimientos avanzan con un único reloj visible de 1450 ms.
+  // No se modifica la página hasta que la última fila cubre el viewport.
+  const rows = [...(wipe?.querySelectorAll('.experiencia-kenn__shutter') || [])];
+  const rowDuration = 450;
+  const stagger = 55;
+  const phaseDuration = rowDuration + (rows.length - 1) * stagger;
+  const totalDuration = 2 * phaseDuration;
+  const shutterEase = 'cubic-bezier(.77,0,.175,1)';
+  const shutterEvents = new AbortController();
+  let animations = [];
+  let elapsed = 0;
+  let previousFrame = null;
+  let shutterFrame = 0;
+  let swapped = false;
+  let suspended = false;
+
+  function stopClock() {
+    cancelAnimationFrame(shutterFrame);
+    shutterFrame = 0;
+    previousFrame = null;
+  }
+
+  function setShutterTime(time) {
+    animations.forEach(animation => { animation.currentTime = time; });
+  }
+
+  function swapBehindShutters() {
+    if (swapped) return;
+    swapped = true;
+    goToSecret(true);
+  }
+
+  function finishShutters() {
+    stopClock();
+    if (!swapped) swapBehindShutters();
+    animations.forEach(animation => animation.cancel());
+    animations = [];
+    wipe?.classList.remove('is-active');
+    play.removeAttribute('aria-disabled');
+    transitionPending = false;
+  }
+
+  function scheduleShutter() {
+    if (transitionPending && !suspended && !document.hidden && !shutterFrame) {
+      shutterFrame = requestAnimationFrame(tickShutter);
+    }
+  }
+
+  function tickShutter(timestamp) {
+    shutterFrame = 0;
+    if (!transitionPending || suspended || document.hidden) {
+      previousFrame = null;
       return;
     }
-    transitionPending = true;
-    wipe.classList.add('is-active');
-    window.setTimeout(() => {
+    if (previousFrame !== null) elapsed += timestamp - previousFrame;
+    previousFrame = timestamp;
+
+    if (!swapped && elapsed >= phaseDuration) {
+      // Clavar todos los paneles en x=0 antes de mostrar la sección oculta.
+      // El próximo frame inicia la salida, sin consumir tiempo del reveal
+      // durante el recálculo del layout/ScrollTrigger.
+      elapsed = phaseDuration;
+      setShutterTime(elapsed);
+      swapBehindShutters();
+      previousFrame = null;
+    } else {
+      elapsed = Math.min(elapsed, totalDuration);
+      setShutterTime(elapsed);
+      if (elapsed >= totalDuration) {
+        finishShutters();
+        return;
+      }
+    }
+    scheduleShutter();
+  }
+
+  function activateShutters() {
+    if (transitionPending || !destination) return;
+    if (shutterMotion.matches || rows.length !== 6 || !rows.every(row => row.animate)) {
       goToSecret(true);
-      // Dos cuadros para que el navegador pinte la nueva sección
-      // antes de retirar el velo: no se ven las secciones del medio.
-      window.requestAnimationFrame(() => {
-        window.requestAnimationFrame(() => {
-          wipe.classList.remove('is-active');
-          transitionPending = false;
-        });
+      return;
+    }
+
+    // Una segunda pulsación durante la animación no altera la transacción.
+    transitionPending = true;
+    play.setAttribute('aria-disabled', 'true');
+    elapsed = 0;
+    swapped = false;
+    previousFrame = null;
+    try {
+      animations = rows.map((row, index) => {
+        const delay = index * stagger;
+        const keys = [
+          { offset: 0, transform: 'translateX(-100%)' },
+          { offset: delay / totalDuration, transform: 'translateX(-100%)', easing: shutterEase },
+          { offset: (delay + rowDuration) / totalDuration, transform: 'translateX(0%)' },
+          { offset: (phaseDuration + delay) / totalDuration, transform: 'translateX(0%)', easing: shutterEase },
+          { offset: (phaseDuration + delay + rowDuration) / totalDuration, transform: 'translateX(100%)' },
+          { offset: 1, transform: 'translateX(100%)' },
+        ];
+        const animation = row.animate(keys, { duration: totalDuration, fill: 'both' });
+        animation.pause();
+        animation.currentTime = 0;
+        return animation;
       });
-    }, 360);
-  });
+      wipe.classList.add('is-active');
+      scheduleShutter();
+    } catch {
+      // Si el navegador no admite la animación, conserva el acceso a la sección.
+      rows.forEach(row => row.getAnimations?.().forEach(animation => animation.cancel()));
+      finishShutters();
+    }
+  }
+
+  play.addEventListener('click', activateShutters, { signal: shutterEvents.signal });
+  document.addEventListener('visibilitychange', () => {
+    stopClock();
+    scheduleShutter();
+  }, { signal: shutterEvents.signal });
+  const handleShutterMotion = () => {
+    if (shutterMotion.matches && transitionPending) finishShutters();
+  };
+  shutterMotion.addEventListener?.('change', handleShutterMotion);
+  window.addEventListener('pagehide', event => {
+    suspended = true;
+    stopClock();
+    if (!event.persisted) {
+      animations.forEach(animation => animation.cancel());
+      animations = [];
+      wipe?.classList.remove('is-active');
+      play.removeAttribute('aria-disabled');
+      shutterMotion.removeEventListener?.('change', handleShutterMotion);
+      shutterEvents.abort();
+    }
+  }, { signal: shutterEvents.signal });
+  window.addEventListener('pageshow', () => {
+    suspended = false;
+    scheduleShutter();
+  }, { signal: shutterEvents.signal });
 
   if (reduceMotion || !window.gsap || !window.ScrollTrigger) return;
   window.gsap.registerPlugin(window.ScrollTrigger);

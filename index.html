@@ -8,11 +8,11 @@
     <meta name="description" content="KENN: DJ, animador y maestro de ceremonias. Musicalización, planificación y coordinación de eventos para vivir momentos que dejan huella.">
     <link rel="icon" type="image/png" sizes="256x256" href="assets/favicon-kenn-k.png?v=1">
     <link rel="shortcut icon" type="image/x-icon" href="favicon.ico?v=1">
-    <link rel="stylesheet" href="css/styles.css?v=hero-poster-sin-niebla-20261222">
+    <link rel="stylesheet" href="css/styles.css?v=play-forma-20261222">
     <!-- GSAP y ScrollTrigger: zoom del video sincronizado con el scroll. -->
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js" defer></script>
-    <script src="js/script.js?v=indicador-600ms-20261222" defer></script>
+    <script src="js/script.js?v=play-forma-20261222" defer></script>
   </head>
   <body>
     <header class="site-header" data-header>
@@ -524,7 +524,15 @@
       <span>Desliza para ver más</span>
       <span class="hero__scroll-arrows" aria-hidden="true"><span></span><span></span></span>
     </div>
-    <div class="experiencia-kenn__wipe" data-caracol-wipe aria-hidden="true"></div>
+    <!-- Obturador editorial del primer PLAY: seis franjas decorativas. -->
+    <div class="experiencia-kenn__wipe" data-caracol-wipe aria-hidden="true">
+      <span class="experiencia-kenn__shutter" style="--shutter-row: 0"></span>
+      <span class="experiencia-kenn__shutter" style="--shutter-row: 1"></span>
+      <span class="experiencia-kenn__shutter" style="--shutter-row: 2"></span>
+      <span class="experiencia-kenn__shutter" style="--shutter-row: 3"></span>
+      <span class="experiencia-kenn__shutter" style="--shutter-row: 4"></span>
+      <span class="experiencia-kenn__shutter" style="--shutter-row: 5"></span>
+    </div>
     <div class="kenn-navigation-fade" data-kenn-navigation-fade aria-hidden="true"></div>
   </body>
 </html>
