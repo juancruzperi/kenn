@@ -1690,11 +1690,11 @@ a {
 /* Degradé escalonado: comienza con el azul de marca y va ganando luz
    de arriba hacia abajo, manteniendo cada franja diferenciada. */
 .experiencia-kenn__shutter:nth-child(1) { --shutter-color: var(--color-navy); }
-.experiencia-kenn__shutter:nth-child(2) { --shutter-color: #0b1340; }
-.experiencia-kenn__shutter:nth-child(3) { --shutter-color: #121e51; }
-.experiencia-kenn__shutter:nth-child(4) { --shutter-color: #192962; }
-.experiencia-kenn__shutter:nth-child(5) { --shutter-color: #203473; }
-.experiencia-kenn__shutter:nth-child(6) { --shutter-color: #273f84; }
+.experiencia-kenn__shutter:nth-child(2) { --shutter-color: #080f38; }
+.experiencia-kenn__shutter:nth-child(3) { --shutter-color: #0c1642; }
+.experiencia-kenn__shutter:nth-child(4) { --shutter-color: #111d4c; }
+.experiencia-kenn__shutter:nth-child(5) { --shutter-color: #152456; }
+.experiencia-kenn__shutter:nth-child(6) { --shutter-color: #192b60; }
 .experiencia-kenn__wipe.is-active .experiencia-kenn__shutter {
   will-change: transform;
 }
