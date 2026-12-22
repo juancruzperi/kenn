@@ -8,11 +8,11 @@
     <meta name="description" content="KENN: DJ, animador y maestro de ceremonias. Musicalización, planificación y coordinación de eventos para vivir momentos que dejan huella.">
     <link rel="icon" type="image/png" sizes="256x256" href="assets/favicon-kenn-k.png?v=1">
     <link rel="shortcut icon" type="image/x-icon" href="favicon.ico?v=1">
-    <link rel="stylesheet" href="css/styles.css?v=foto-kenn-halo-hover-20261220">
+    <link rel="stylesheet" href="css/styles.css?v=hero-poster-sin-niebla-20261222">
     <!-- GSAP y ScrollTrigger: zoom del video sincronizado con el scroll. -->
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js" defer></script>
-    <script src="js/script.js?v=hover-150ms-indicador-1000ms-20261222" defer></script>
+    <script src="js/script.js?v=hero-poster-sin-niebla-20261222" defer></script>
   </head>
   <body>
     <header class="site-header" data-header>
@@ -42,7 +42,11 @@
           <div class="hero__dissolve" aria-hidden="true">
             <div class="hero__visual" data-hero-visual aria-hidden="true">
               <div class="hero__fallback">
-                <span class="hero__fallback-label">VIDEO · EL MOMENTO</span>
+                <picture class="hero__poster">
+                  <source media="(min-width: 768px)" srcset="assets/videos/el-momento-poster-desktop.webp?v=20261222">
+                  <img src="assets/videos/el-momento-poster-mobile.webp?v=20261222"
+                       alt="" width="720" height="1280" fetchpriority="high" loading="eager" decoding="async">
+                </picture>
               </div>
               <video class="hero__video" muted loop playsinline preload="none" aria-hidden="true">
                 <source data-src="assets/videos/el-momento-desktop.mp4?v=web-20261216" type="video/mp4" media="(min-width: 768px)" data-hero-variant="desktop">
@@ -65,10 +69,7 @@
         </a>
       </section>
 
-      <!-- Niebla ambiental entre los videos: no reserva altura ni bloquea gestos. -->
-      <div class="kenn-video-fog" data-video-fog aria-hidden="true">
-        <div class="kenn-video-fog__visual" data-video-fog-visual></div>
-      </div>
+      <!-- La unión entre los videos deja visible el fondo azul ambiental. -->
 
       <!-- TU MOMENTO: título superpuesto y disolución sobre el fondo ambiental.
            El video entra completo por el desplazamiento natural, sin recortes animados. -->

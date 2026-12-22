@@ -204,23 +204,22 @@ a {
 }
 
 .hero__fallback {
-  display: grid;
-  place-items: center;
+  overflow: hidden;
   background:
     radial-gradient(ellipse at 50% 37%, rgba(33, 45, 125, 0.72), transparent 58%),
     linear-gradient(160deg, #050a3a 0%, #04082f 80%);
-  transition: opacity 450ms ease;
 }
 
-.hero__fallback-label {
-  padding: 0.9rem 1.25rem;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 0.35rem;
-  color: rgba(255, 255, 255, 0.58);
-  font-size: clamp(0.7rem, 1vw, 0.85rem);
-  font-weight: 600;
-  letter-spacing: 0.15em;
-  text-align: center;
+.hero__poster,
+.hero__poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hero__poster img {
+  object-fit: cover;
+  object-position: center center;
 }
 
 .hero__video {
@@ -235,8 +234,11 @@ a {
 }
 
 .hero.has-video .hero__fallback {
+  /* La portada sigue debajo del video durante todo su fade-in.
+     Si el video falla o cambia de fuente, regresa inmediatamente. */
   opacity: 0;
   pointer-events: none;
+  transition: opacity 0ms 450ms;
 }
 
 .hero__shade {
@@ -506,7 +508,8 @@ a {
     top: calc(var(--header-height) + env(safe-area-inset-top, 0px) + 0.55rem);
   }
 
-  .hero__video {
+  .hero__video,
+  .hero__poster img {
     object-position: 50% 40%;
   }
 }
@@ -606,68 +609,6 @@ a {
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-}
-
-/* NIEBLA ENTRE VIDEOS · textura de niebla real con alfa transparente.
-   La mayor densidad central cubre el corte; los bordes se disuelven en
-   ambos videos sin agregar altura a la sección. */
-.kenn-video-fog {
-  position: relative;
-  height: 0;
-  pointer-events: none;
-  --kenn-fog-reveal: 0;
-}
-.kenn-video-fog__visual {
-  position: absolute;
-  z-index: 4;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: clamp(92px, 10vw, 166px);
-  transform: translateY(-50%);
-  overflow: hidden;
-  pointer-events: none;
-  mix-blend-mode: normal;
-  opacity: calc(.70 * var(--kenn-fog-reveal));
-  --kenn-fog-mask: linear-gradient(
-    to bottom, transparent 0%, rgba(0, 0, 0, .42) 15%, #000 33%,
-    #000 67%, rgba(0, 0, 0, .42) 85%, transparent 100%
-  );
-  -webkit-mask-image: var(--kenn-fog-mask);
-  mask-image: var(--kenn-fog-mask);
-  mask-mode: alpha;
-}
-.kenn-video-fog__visual::before {
-  content: '';
-  position: absolute;
-  inset: -6% -14%;
-  background: url('../assets/kenn-humo-transicion-denso.webp') center / 100% 100% no-repeat;
-  transform: translate3d(-3%, -2%, 0) scale(1.02);
-  animation: kenn-fog-drift 14s ease-in-out infinite alternate;
-  animation-play-state: paused;
-}
-.kenn-video-fog.is-in-view .kenn-video-fog__visual::before {
-  animation-play-state: running;
-}
-@keyframes kenn-fog-drift {
-  0% { transform: translate3d(-4%, -2%, 0) scale(1.02); }
-  48% { transform: translate3d(0, 2%, 0) scale(1.06); }
-  100% { transform: translate3d(4%, -1%, 0) scale(1.03); }
-}
-@media (min-width: 768px) {
-  .kenn-video-fog__visual {
-    /* Centrarla en el pequeño respiro que ya existe en desktop. */
-    top: calc(-1 * clamp(6px, 1vh, 11px));
-    top: calc(-1 * clamp(6px, 1svh, 11px));
-  }
-}
-@media (max-width: 767px) {
-  .kenn-video-fog__visual {
-    height: clamp(62px, 19vw, 94px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .kenn-video-fog__visual::before { animation: none; }
 }
 
 /* TU MOMENTO: video backstage completo y título animado -----------------
