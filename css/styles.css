@@ -1682,19 +1682,19 @@ a {
   inset-inline: 0;
   top: calc(var(--shutter-row) * 100% / 6);
   height: calc(100% / 6 + 1px);
-  --shutter-color: #10204b;
+  --shutter-color: var(--color-navy);
   background: linear-gradient(to left, #C28F1A 0, #9a8033 1px, var(--shutter-color) 4px);
   box-shadow: inset 0 1px 0 rgba(174, 198, 255, .17);
   transform: translateX(100%);
 }
-/* Contraste entre paneles consecutivos: se perciben como seis franjas,
-   no como un único velo. Los tonos siguen la gama azul nocturna de KENN. */
-.experiencia-kenn__shutter:nth-child(1) { --shutter-color: #10204b; }
-.experiencia-kenn__shutter:nth-child(2) { --shutter-color: #233e7d; }
-.experiencia-kenn__shutter:nth-child(3) { --shutter-color: #142b5b; }
-.experiencia-kenn__shutter:nth-child(4) { --shutter-color: #294781; }
-.experiencia-kenn__shutter:nth-child(5) { --shutter-color: #142958; }
-.experiencia-kenn__shutter:nth-child(6) { --shutter-color: #1e3975; }
+/* Degradé escalonado: comienza con el azul de marca y va ganando luz
+   de arriba hacia abajo, manteniendo cada franja diferenciada. */
+.experiencia-kenn__shutter:nth-child(1) { --shutter-color: var(--color-navy); }
+.experiencia-kenn__shutter:nth-child(2) { --shutter-color: #0b1340; }
+.experiencia-kenn__shutter:nth-child(3) { --shutter-color: #121e51; }
+.experiencia-kenn__shutter:nth-child(4) { --shutter-color: #192962; }
+.experiencia-kenn__shutter:nth-child(5) { --shutter-color: #203473; }
+.experiencia-kenn__shutter:nth-child(6) { --shutter-color: #273f84; }
 .experiencia-kenn__wipe.is-active .experiencia-kenn__shutter {
   will-change: transform;
 }
