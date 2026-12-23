@@ -1480,7 +1480,7 @@ const kennNavigateTo = (() => {
 
 // TU HISTORIA · foto dentro de las letras, sin zoom ni desplazamiento.
 // El loop usa CSS (5 fotos, 3s por foto, fundido de 1.2s) y se suspende
-// fuera de pantalla, en pestaña oculta, con pausa voluntaria o movimiento reducido.
+// fuera de pantalla, en pestaña oculta o con movimiento reducido.
 (() => {
   'use strict';
 
@@ -1488,8 +1488,7 @@ const kennNavigateTo = (() => {
   const inner = section?.querySelector('.historia-cta__inner');
   const title = section?.querySelector('.historia-cta__title');
   const base = title?.querySelector('.historia-cta__mask--base');
-  const pause = section?.querySelector('[data-historia-pause]');
-  if (!section || !inner || !title || !base || !pause) return;
+  if (!section || !inner || !title || !base) return;
 
   const revealItems = [...section.querySelectorAll('[data-historia-reveal]')];
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -1497,7 +1496,6 @@ const kennNavigateTo = (() => {
     window.CSS?.supports?.('-webkit-background-clip', 'text');
   let visible = false;
   let revealed = false;
-  let paused = false;
   let suspended = false;
   let fittingWidth = 0;
   let fittingHeight = 0;
@@ -1529,21 +1527,11 @@ const kennNavigateTo = (() => {
 
   function sync() {
     const enabled = Boolean(canMask) && !motion.matches;
-    pause.hidden = !enabled;
     section.classList.toggle('is-mask-playing',
-      enabled && visible && !paused && !document.hidden && !suspended);
+      enabled && visible && !document.hidden && !suspended);
     if (motion.matches) reveal();
   }
 
-  function togglePause() {
-    paused = !paused;
-    pause.setAttribute('aria-pressed', String(paused));
-    pause.setAttribute('aria-label', paused ?
-      'Reanudar animación de Tu historia' : 'Pausar animación de Tu historia');
-    sync();
-  }
-
-  pause.addEventListener('click', togglePause);
   window.addEventListener('resize', () => fitTitle(), { passive: true });
   document.fonts?.ready.then(() => fitTitle(true));
   if ('ResizeObserver' in window) {

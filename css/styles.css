@@ -2315,42 +2315,6 @@ a {
   }
 }
 
-/* Pausa de movimiento discreta y accesible, aparte de las tres líneas. */
-.historia-cta__pause {
-  position: absolute;
-  right: max(1rem, env(safe-area-inset-right, 0px));
-  bottom: clamp(1rem, 3svh, 1.8rem);
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  background: transparent;
-  color: rgba(255,255,255,.72);
-  border: 0;
-  border-radius: 50%;
-  cursor: pointer;
-}
-.historia-cta__pause[hidden] { display: none !important; }
-.historia-cta__pause:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.historia-cta__pause:hover { color: #fff; }
-.historia-cta__pause span {
-  display: block;
-  width: 10px;
-  height: 13px;
-  box-sizing: border-box;
-  border-left: 2px solid currentColor;
-  border-right: 2px solid currentColor;
-}
-.historia-cta__pause[aria-pressed="true"] span {
-  width: 0;
-  height: 0;
-  border: 0;
-  border-top: 6px solid transparent;
-  border-bottom: 6px solid transparent;
-  border-left: 10px solid currentColor;
-}
-
 @media (max-width: 767px) {
   .historia-cta {
     min-height: 74vh;
@@ -2375,7 +2339,6 @@ a {
 
 @media (prefers-reduced-motion: reduce) {
   .historia-cta__mask--next { animation: none; opacity: 0; }
-  .historia-cta__pause { display: none !important; }
 }
 
 /* CTA compartido: ambos PLAY usan la misma tipografía,
