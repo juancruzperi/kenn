@@ -554,8 +554,8 @@ const kennNavigateTo = (() => {
   const destination = document.querySelector('[data-caracol-destino]');
   const services = document.querySelector('[data-servicios]');
   const wipe = document.querySelector('[data-caracol-wipe]');
-  const shutterMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const reduceMotion = shutterMotion.matches;
+  const cinemaMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const reduceMotion = cinemaMotion.matches;
   const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
   const ease = (value) => {
     const t = clamp(value);
@@ -564,201 +564,286 @@ const kennNavigateTo = (() => {
   let activated = false;
   let transitionPending = false;
 
-  // En mobile, la escena fija conserva todo su recorrido, pero su pie
-  // vacío se reutiliza para la intro secreta. La distancia se mide en el
-  // layout final (offsetTop/offsetHeight), sin depender del progreso GSAP.
-  function syncSecretGap() {
-    if (!activated || !destination) return;
-    if (window.innerWidth >= 768 || !section.classList.contains('is-enhanced')) {
-      destination.style.removeProperty('--kenn-experience-overlap');
-      return;
-    }
-    const inner = destination.querySelector('.experiencia-kenn__inner');
-    if (!inner || !stage || !play) return;
-    const stageHeight = stage.offsetHeight;
-    const buttonBottom = outro.offsetTop + play.offsetTop + play.offsetHeight;
-    const paddingTop = parseFloat(getComputedStyle(inner).paddingTop) || 0;
-    // 40px desde la caja del botón al título, más el padding inferior
-    // propio de PLAY. Reservamos también al menos 8px antes de la sección.
-    const gap = Math.max(40, paddingTop + 8);
-    const overlap = Math.max(0, Math.round(stageHeight - buttonBottom - gap + paddingTop));
-    destination.style.setProperty('--kenn-experience-overlap', overlap + 'px');
-  }
+  const cinema = destination?.querySelector('.kenn-cinema');
+  const photo = cinema?.querySelector('.experiencia-kenn__media');
+  const heading = cinema?.querySelector('.kenn-cinema__accessible-title');
+  const lines = [...(cinema?.querySelectorAll('.kenn-cinema__line') || [])];
+  const dust = cinema?.querySelector('.kenn-cinema__dust');
+  let dustContext = null;
+  try { dustContext = dust?.getContext('2d'); } catch {}
+  const cinemaEvents = new AbortController();
+  const duration = 3450;
+  let elapsed = 0;
+  let previousFrame = null;
+  let cinemaFrame = 0;
+  let suspended = false;
+  let points = [];
+  let travel = 0;
+  let canvasScale = 1;
+  let resizePending = false;
 
-  window.addEventListener('resize', syncSecretGap, { passive: true });
-
-  function goToSecret(instant = false) {
+  function goToSecret() {
     if (!destination) return;
     if (!activated) {
+      // Solicitar el retrato responsive al abrir PLAY, antes de su revelación.
+      const portrait = photo?.querySelector('img');
+      if (portrait) portrait.loading = 'eager';
       destination.hidden = false;
       activated = true;
       section.classList.add('is-secret-open');
-      syncSecretGap();
-      // Garantizar que el título, logo y foto de la intro no se queden
-      // invisibles tras abrir un bloque con muchos viewports de contenido.
       destination.classList.add('is-visible');
       if (services) services.classList.remove('is-delayed-reveal', 'is-after-play');
       play.setAttribute('aria-expanded', 'true');
-      // Registrar el pin de Y DESPUÉS ANTES de desplazar a la intro:
-      // así no aparece de golpe otro tramo de 10 pantallas después del salto.
       window.dispatchEvent(new Event('kenn:secret-opened'));
       if (window.ScrollTrigger) {
         window.ScrollTrigger.sort();
         window.ScrollTrigger.refresh();
       }
     }
-    destination.scrollIntoView({
-      // El salto se hace detrás del velo azul, sin mostrar secciones intermedias.
-      behavior: (instant || shutterMotion.matches) ? 'instant' : 'smooth',
-      block: 'start',
+    // Alinear la escena completa, no el margen de navegación del id.
+    const target = cinema || destination;
+    window.scrollTo({
+      top: window.scrollY + target.getBoundingClientRect().top,
+      behavior: 'instant',
     });
-    const heading = destination.querySelector('h2');
-    if (heading) {
-      heading.tabIndex = -1;
-      heading.focus({ preventScroll: true });
+    const title = heading || destination.querySelector('h2');
+    if (title) {
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
     }
   }
 
-  // FORMA editorial shutter: 6 filas, 450 ms por fila y 55 ms de desfase.
-  // Los dos movimientos avanzan con un único reloj visible de 1450 ms.
-  // No se modifica la página hasta que la última fila cubre el viewport.
-  const rows = [...(wipe?.querySelectorAll('.experiencia-kenn__shutter') || [])];
-  const rowDuration = 450;
-  const stagger = 55;
-  const phaseDuration = rowDuration + (rows.length - 1) * stagger;
-  const totalDuration = 2 * phaseDuration;
-  const shutterEase = 'cubic-bezier(.77,0,.175,1)';
-  const shutterEvents = new AbortController();
-  let animations = [];
-  let elapsed = 0;
-  let previousFrame = null;
-  let shutterFrame = 0;
-  let swapped = false;
-  let suspended = false;
-
+  // Una sola línea de tiempo: polvo > frase legible > apertura letterbox.
+  // 250 ms de fondo, 900 ms de aparición, 1200 ms de lectura, 1100 ms de apertura.
+  // La cámara del retrato continúa suavemente después de la entrada.
   function stopClock() {
-    cancelAnimationFrame(shutterFrame);
-    shutterFrame = 0;
+    cancelAnimationFrame(cinemaFrame);
+    cinemaFrame = 0;
     previousFrame = null;
   }
 
-  function setShutterTime(time) {
-    animations.forEach(animation => { animation.currentTime = time; });
+  function clearDust() {
+    if (dustContext && dust) dustContext.clearRect(0, 0, dust.width, dust.height);
   }
 
-  function swapBehindShutters() {
-    if (swapped) return;
-    swapped = true;
-    goToSecret(true);
+  function sizeCinema(buildMask = true) {
+    if (!cinema || !photo) return;
+    const w = cinema.clientWidth, h = cinema.clientHeight;
+    if (!w || !h) return;
+    travel = photo.getBoundingClientRect().height / 2 + 1;
+    const stacked = window.matchMedia('(max-width: 767px) and (orientation: portrait)').matches;
+    cinema.style.setProperty('--cinema-shift', '0px');
+    for (const line of lines) {
+      line.style.fontSize = '100px';
+      const natural = line.querySelector('.kenn-cinema__text').getBoundingClientRect().width;
+      line.style.fontSize = Math.min(w * .945 / Math.max(1, natural) * 100,
+        h * (stacked ? .218 : .28)) + 'px';
+    }
+    points = [];
+    if (!buildMask || !dustContext || !dust) return;
+
+    // Canvas acotado, sin texturas externas y sin un segundo reloj de animación.
+    canvasScale = Math.min(1, 1600 / w, 1100 / h);
+    const cw = Math.max(1, Math.round(w * canvasScale));
+    const ch = Math.max(1, Math.round(h * canvasScale));
+    dust.width = cw;
+    dust.height = ch;
+    try {
+      const bounds = cinema.getBoundingClientRect();
+      const mask = document.createElement('canvas');
+      mask.width = cw;
+      mask.height = ch;
+      const g = mask.getContext('2d', { willReadFrequently: true });
+      if (!g) return;
+      g.scale(canvasScale, canvasScale);
+      g.fillStyle = '#fff';
+      g.textAlign = 'center';
+      g.textBaseline = 'alphabetic';
+      for (const word of cinema.querySelectorAll('.kenn-cinema__word')) {
+        const rect = word.getBoundingClientRect();
+        const style = getComputedStyle(word);
+        g.font = '900 ' + style.fontSize + ' Arial, Helvetica, sans-serif';
+        if ('letterSpacing' in g) g.letterSpacing = style.letterSpacing;
+        const m = g.measureText(word.textContent);
+        const x = rect.left - bounds.left + rect.width / 2;
+        const y = rect.top - bounds.top + rect.height / 2 +
+          ((m.actualBoundingBoxAscent || parseFloat(style.fontSize) * .7) -
+            (m.actualBoundingBoxDescent || 0)) / 2;
+        g.fillText(word.textContent, x, y);
+      }
+      const alpha = g.getImageData(0, 0, cw, ch).data;
+      const step = Math.max(w > 700 ? 4 : 3, Math.ceil(Math.sqrt(cw * ch / 30000)));
+      const spread = Math.min(w * .115, 64) * canvasScale;
+      for (let y = 1; y < ch; y += step) {
+        for (let x = 1; x < cw; x += step) {
+          if (alpha[(y * cw + x) * 4 + 3] < 115) continue;
+          points.push([x, y, (Math.random() - .5) * spread * 2,
+            (Math.random() - .5) * spread * 1.5, Math.random() * .36, Math.random()]);
+        }
+      }
+    } catch {
+      // La aparición tipográfica continúa aunque Canvas no esté disponible.
+      points = [];
+    }
   }
 
-  function finishShutters() {
+  function drawDust(p) {
+    if (!dustContext || !dust) return;
+    clearDust();
+    if (p <= 0 || p >= 1) return;
+    dustContext.fillStyle = '#dce9ff';
+    for (const [x,y,dx,dy,delay,seed] of points) {
+      const local = clamp((p - delay) / (.8 - delay));
+      if (local <= 0) continue;
+      const remaining = (1 - local) ** 2.65;
+      dustContext.globalAlpha = Math.min(1, local * 3) *
+        Math.min(1, (1 - p) / .27) * (.25 + seed * .63);
+      const s = (.65 + seed * 1.25) * canvasScale;
+      dustContext.fillRect(x + dx * remaining, y + dy * remaining, s, s);
+    }
+    dustContext.globalAlpha = 1;
+  }
+
+  // Reproduce la curva de la apertura aprobada, cubic-bezier(.66,.01,.24,1).
+  function apertureEase(progress) {
+    const p = clamp(progress);
+    if (p === 0 || p === 1) return p;
+    let low = 0, high = 1, t = .5;
+    for (let i = 0; i < 14; i++) {
+      t = (low + high) / 2;
+      const u = 1 - t;
+      const x = 3 * u * u * t * .66 + 3 * u * t * t * .24 + t ** 3;
+      if (x < p) low = t; else high = t;
+    }
+    const u = 1 - t;
+    return 3 * u * u * t * .01 + 3 * u * t * t + t ** 3;
+  }
+
+  function materialValue(p, values) {
+    const times = [0, .15, .38, .65, .88, 1];
+    for (let i = 1; i < times.length; i++) {
+      if (p <= times[i]) {
+        const fraction = (p - times[i - 1]) / (times[i] - times[i - 1]);
+        return values[i - 1] + (values[i] - values[i - 1]) * fraction;
+      }
+    }
+    return values.at(-1);
+  }
+
+  function renderCinema(time) {
+    const p = clamp((time - 250) / 900);
+    const opening = apertureEase((time - 2350) / 1100);
+    const exit = clamp((time - 3040) / 410);
+    const glow = 1 - (1 - clamp((time - 3020) / 430)) ** 2;
+    const opacity = materialValue(p, [0, 0, .17, .68, 1, 1]) * (1 - exit ** 2);
+    const blur = materialValue(p, [11, 11, 7, 2.5, 0, 0]);
+    cinema.style.setProperty('--cinema-text-opacity', String(opacity));
+    cinema.style.setProperty('--cinema-text-blur', blur + 'px');
+    cinema.style.setProperty('--cinema-shift', travel * opening + 'px');
+    cinema.style.setProperty('--cinema-inset', 49.85 * (1 - opening) + '%');
+    cinema.style.setProperty('--cinema-photo-opacity', time >= 2350 ? '1' : '0');
+    cinema.style.setProperty('--cinema-glow', String(glow));
+    if (time < 1150) drawDust(p);
+    else if (points.length) { clearDust(); points = []; }
+  }
+
+  function finishCinema(animateCamera = true) {
     stopClock();
-    if (!swapped) swapBehindShutters();
-    animations.forEach(animation => animation.cancel());
-    animations = [];
-    wipe?.classList.remove('is-active');
+    clearDust();
+    points = [];
+    if (dust) { dust.width = 1; dust.height = 1; }
+    cinema?.classList.remove('is-cinema-playing');
+    if (animateCamera && !cinemaMotion.matches) cinema?.classList.add('is-cinema-complete');
+    wipe?.classList.remove('is-active', 'is-covering');
     play.removeAttribute('aria-disabled');
     transitionPending = false;
   }
 
-  function scheduleShutter() {
-    if (transitionPending && !suspended && !document.hidden && !shutterFrame) {
-      shutterFrame = requestAnimationFrame(tickShutter);
+  function scheduleCinema() {
+    if (transitionPending && !suspended && !document.hidden && !cinemaFrame) {
+      cinemaFrame = requestAnimationFrame(tickCinema);
     }
   }
 
-  function tickShutter(timestamp) {
-    shutterFrame = 0;
+  function tickCinema(timestamp) {
+    cinemaFrame = 0;
     if (!transitionPending || suspended || document.hidden) {
       previousFrame = null;
       return;
     }
-    if (previousFrame !== null) elapsed += timestamp - previousFrame;
+    if (previousFrame !== null) elapsed = Math.min(duration, elapsed + timestamp - previousFrame);
     previousFrame = timestamp;
-
-    if (!swapped && elapsed >= phaseDuration) {
-      // Clavar todos los paneles en x=0 antes de mostrar la sección oculta.
-      // El próximo frame inicia la salida, sin consumir tiempo del reveal
-      // durante el recálculo del layout/ScrollTrigger.
-      elapsed = phaseDuration;
-      setShutterTime(elapsed);
-      swapBehindShutters();
-      previousFrame = null;
-    } else {
-      elapsed = Math.min(elapsed, totalDuration);
-      setShutterTime(elapsed);
-      if (elapsed >= totalDuration) {
-        finishShutters();
-        return;
-      }
+    if (resizePending) {
+      resizePending = false;
+      sizeCinema(elapsed < 1150);
     }
-    scheduleShutter();
-  }
-
-  function activateShutters() {
-    if (transitionPending || !destination) return;
-    if (shutterMotion.matches || rows.length !== 6 || !rows.every(row => row.animate)) {
-      goToSecret(true);
+    renderCinema(elapsed);
+    // El fondo real ya está visible y la frase todavía no comenzó.
+    wipe?.classList.remove('is-covering');
+    if (elapsed >= duration) {
+      finishCinema();
       return;
     }
+    scheduleCinema();
+  }
 
-    // Una segunda pulsación durante la animación no altera la transacción.
+  function activateCinema() {
+    if (transitionPending || !destination) return;
+    // Solo una vez por carga: una segunda visita conserva el retrato final.
+    if (activated || cinemaMotion.matches || !cinema || !photo || lines.length !== 2) {
+      goToSecret();
+      return;
+    }
     transitionPending = true;
     play.setAttribute('aria-disabled', 'true');
     elapsed = 0;
-    swapped = false;
     previousFrame = null;
+    cinema.classList.add('is-cinema-playing');
+    wipe?.classList.add('is-active', 'is-covering');
     try {
-      animations = rows.map((row, index) => {
-        const delay = index * stagger;
-        const keys = [
-          { offset: 0, transform: 'translateX(-100%)' },
-          { offset: delay / totalDuration, transform: 'translateX(-100%)', easing: shutterEase },
-          { offset: (delay + rowDuration) / totalDuration, transform: 'translateX(0%)' },
-          { offset: (phaseDuration + delay) / totalDuration, transform: 'translateX(0%)', easing: shutterEase },
-          { offset: (phaseDuration + delay + rowDuration) / totalDuration, transform: 'translateX(100%)' },
-          { offset: 1, transform: 'translateX(100%)' },
-        ];
-        const animation = row.animate(keys, { duration: totalDuration, fill: 'both' });
-        animation.pause();
-        animation.currentTime = 0;
-        return animation;
-      });
-      wipe.classList.add('is-active');
-      scheduleShutter();
+      goToSecret();
+      sizeCinema();
+      renderCinema(0);
+      scheduleCinema();
     } catch {
-      // Si el navegador no admite la animación, conserva el acceso a la sección.
-      rows.forEach(row => row.getAnimations?.().forEach(animation => animation.cancel()));
-      finishShutters();
+      // Nunca bloquear el acceso si una API visual falla.
+      finishCinema(false);
+      goToSecret();
     }
   }
 
-  play.addEventListener('click', activateShutters, { signal: shutterEvents.signal });
+  play.addEventListener('click', activateCinema, { signal: cinemaEvents.signal });
+  window.addEventListener('resize', () => {
+    if (transitionPending) resizePending = true;
+  }, { passive: true, signal: cinemaEvents.signal });
   document.addEventListener('visibilitychange', () => {
     stopClock();
-    scheduleShutter();
-  }, { signal: shutterEvents.signal });
-  const handleShutterMotion = () => {
-    if (shutterMotion.matches && transitionPending) finishShutters();
+    scheduleCinema();
+  }, { signal: cinemaEvents.signal });
+  // Escape permite terminar la intro sin impedir que el usuario navegue.
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && transitionPending) finishCinema(false);
+  }, { signal: cinemaEvents.signal });
+  const handleCinemaMotion = () => {
+    if (cinemaMotion.matches) {
+      if (transitionPending) finishCinema(false);
+      cinema?.classList.remove('is-cinema-complete');
+    }
   };
-  shutterMotion.addEventListener?.('change', handleShutterMotion);
+  cinemaMotion.addEventListener?.('change', handleCinemaMotion);
   window.addEventListener('pagehide', event => {
     suspended = true;
     stopClock();
     if (!event.persisted) {
-      animations.forEach(animation => animation.cancel());
-      animations = [];
-      wipe?.classList.remove('is-active');
-      play.removeAttribute('aria-disabled');
-      shutterMotion.removeEventListener?.('change', handleShutterMotion);
-      shutterEvents.abort();
+      if (transitionPending) finishCinema(false);
+      cinemaMotion.removeEventListener?.('change', handleCinemaMotion);
+      cinemaEvents.abort();
     }
-  }, { signal: shutterEvents.signal });
+  }, { signal: cinemaEvents.signal });
   window.addEventListener('pageshow', () => {
     suspended = false;
-    scheduleShutter();
-  }, { signal: shutterEvents.signal });
+    scheduleCinema();
+  }, { signal: cinemaEvents.signal });
 
   if (reduceMotion || !window.gsap || !window.ScrollTrigger) return;
   window.gsap.registerPlugin(window.ScrollTrigger);
@@ -1016,35 +1101,6 @@ const kennNavigateTo = (() => {
 
 
 
-
-// Intro secreta: el PLAY del caracol hace visible la sección.
-// Revelamos título, logo y foto por etapas al entrar en pantalla.
-// Sin IntersectionObserver o con movimiento reducido, todo es visible.
-(() => {
-  'use strict';
-
-  const section = document.querySelector('[data-caracol-destino]');
-  if (!section) return;
-  // La experiencia completa es demasiado alta: el 12% de esa sección
-  // nunca cabía en una pantalla y el título/foto quedaban ocultos.
-  const intro = section.querySelector('.experiencia-kenn__inner');
-  if (!intro) return;
-
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reducedMotion || !('IntersectionObserver' in window)) return;
-
-  const observer = new IntersectionObserver((entries) => {
-    if (!entries.some(entry => entry.isIntersecting)) return;
-    section.classList.add('is-visible');
-    observer.disconnect();
-  }, {
-    threshold: 0.12,
-    rootMargin: '0px 0px -5% 0px',
-  });
-
-  section.classList.add('has-intro-reveal');
-  observer.observe(intro);
-})();
 
 // ANTES: fade-up por bloques, una sola vez, después de activar PLAY.
 // No altera las animaciones aprobadas del caracol ni del título inicial.

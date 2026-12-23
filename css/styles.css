@@ -1665,39 +1665,21 @@ a {
   }
 }
 
-/* FORMA · Obturador de pantalla completa exclusivo del primer PLAY.
-   Las franjas se solapan 1px y permanecen fuera del viewport al descansar.
-   El reloj compartido de JS controla la cobertura y la salida. */
+/* Velo usado únicamente durante el salto al comienzo de la intro.
+   is-active también bloquea el indicador de desplazamiento compartido. */
 .experiencia-kenn__wipe {
   position: fixed;
   inset: 0;
   z-index: 50;
-  overflow: hidden;
   visibility: hidden;
   pointer-events: none;
+  background: var(--color-navy);
+  background-image: linear-gradient(90deg, rgba(4,8,47,.16), rgba(4,8,47,.03), rgba(4,8,47,.16)),
+    url('../assets/kenn-humo-ambiental.webp');
+  background-size: cover;
+  background-position: center;
 }
-.experiencia-kenn__wipe.is-active { visibility: visible; }
-.experiencia-kenn__shutter {
-  position: absolute;
-  inset-inline: 0;
-  top: calc(var(--shutter-row) * 100% / 6);
-  height: calc(100% / 6 + 1px);
-  --shutter-color: var(--color-navy);
-  background: linear-gradient(to left, #C28F1A 0, #9a8033 1px, var(--shutter-color) 4px);
-  box-shadow: inset 0 1px 0 rgba(174, 198, 255, .17);
-  transform: translateX(100%);
-}
-/* Degradé escalonado: comienza con el azul de marca y va ganando luz
-   de arriba hacia abajo, manteniendo cada franja diferenciada. */
-.experiencia-kenn__shutter:nth-child(1) { --shutter-color: var(--color-navy); }
-.experiencia-kenn__shutter:nth-child(2) { --shutter-color: #080f38; }
-.experiencia-kenn__shutter:nth-child(3) { --shutter-color: #0c1642; }
-.experiencia-kenn__shutter:nth-child(4) { --shutter-color: #111d4c; }
-.experiencia-kenn__shutter:nth-child(5) { --shutter-color: #152456; }
-.experiencia-kenn__shutter:nth-child(6) { --shutter-color: #192b60; }
-.experiencia-kenn__wipe.is-active .experiencia-kenn__shutter {
-  will-change: transform;
-}
+.experiencia-kenn__wipe.is-covering { visibility: visible; }
 @media (max-width:767px) {
   .caracol__outro,
   .caracol.is-enhanced .caracol__outro {
@@ -3665,4 +3647,144 @@ body > main {
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* KENN · entrada cinematográfica exclusiva del primer PLAY. */
+.experiencia-kenn .kenn-cinema {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100svh;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  gap: 0;
+  --cinema-title-gap: clamp(7px, 1.2svh, 14px);
+  --cinema-travel: 35svh;
+  --cinema-shift: 0px;
+  --cinema-text-opacity: 0;
+  --cinema-text-blur: 11px;
+  --cinema-inset: 49.85%;
+  --cinema-photo-opacity: 0;
+  --cinema-glow: 0;
+}
+.kenn-cinema__accessible-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.kenn-cinema__heading,
+.kenn-cinema__dust {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  visibility: hidden;
+}
+.kenn-cinema__dust { width: 100%; height: 100%; }
+.kenn-cinema.is-cinema-playing .kenn-cinema__heading,
+.kenn-cinema.is-cinema-playing .kenn-cinema__dust { visibility: visible; }
+.kenn-cinema__line {
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  margin: 0;
+  text-align: center;
+  font: 900 clamp(26px, 8vw, 160px)/.92 Arial, Helvetica, sans-serif;
+  letter-spacing: -.06em;
+  color: #fff;
+  opacity: var(--cinema-text-opacity);
+  filter: blur(var(--cinema-text-blur));
+}
+.kenn-cinema__top {
+  bottom: calc(50% + var(--cinema-title-gap));
+  transform: translate3d(0, calc(-1 * var(--cinema-shift)), 0);
+}
+.kenn-cinema__bottom {
+  top: calc(50% + var(--cinema-title-gap));
+  transform: translate3d(0, var(--cinema-shift), 0);
+}
+.kenn-cinema__text {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .13em;
+  white-space: nowrap;
+}
+.kenn-cinema__word { display: inline-block; }
+.experiencia-kenn .kenn-cinema .experiencia-kenn__media {
+  position: relative;
+  z-index: 1;
+  width: min(91%, 1160px, 123vh);
+  width: min(91%, 1160px, 123svh);
+  max-width: none;
+  aspect-ratio: 3 / 2;
+  background: transparent;
+}
+.kenn-cinema.is-cinema-playing .experiencia-kenn__media {
+  pointer-events: none;
+  transition: none;
+  opacity: var(--cinema-photo-opacity);
+  border-color: transparent;
+  box-shadow: none;
+}
+.kenn-cinema.is-cinema-playing .experiencia-kenn__picture,
+.kenn-cinema.is-cinema-playing .experiencia-kenn__media::after {
+  clip-path: inset(var(--cinema-inset) 0 var(--cinema-inset) 0 round 5px);
+}
+.kenn-cinema.is-cinema-playing .experiencia-kenn__media::after {
+  box-shadow: inset 0 0 0 1px rgba(177,211,255,.52);
+}
+.kenn-cinema .experiencia-kenn__picture {
+  border-radius: inherit;
+  overflow: hidden;
+}
+.kenn-cinema .experiencia-kenn__picture img {
+  transform-origin: 56% 43%;
+}
+.kenn-cinema.is-cinema-complete .experiencia-kenn__picture img {
+  animation: kenn-cinema-camera 6200ms ease-in-out both;
+}
+@keyframes kenn-cinema-camera {
+  from { transform: scale(1); }
+  to { transform: scale(1.065) translate(-.3%, -.45%); }
+}
+/* Brillo progresivo alrededor de la apertura, sin alterar el retrato. */
+.kenn-cinema.is-cinema-playing .experiencia-kenn__media {
+  box-shadow:
+    0 0 14px rgba(170,211,255, calc(.32 * var(--cinema-glow))),
+    0 0 38px rgba(76,137,255, calc(.39 * var(--cinema-glow))),
+    0 0 84px rgba(51,89,239, calc(.26 * var(--cinema-glow))),
+    0 20px 65px rgba(0,0,0, calc(.26 * var(--cinema-glow)));
+}
+@media (max-width: 767px) {
+  .caracol.is-enhanced + .experiencia-kenn:not([hidden]) { margin-top: 0; }
+}
+@media (max-width: 767px) and (orientation: portrait) {
+  .kenn-cinema__text { flex-direction: column; gap: .045em; }
+  .experiencia-kenn .kenn-cinema .experiencia-kenn__media {
+    width: min(88%, 420px, 62svh);
+    aspect-ratio: 4 / 5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kenn-cinema.is-cinema-complete .experiencia-kenn__picture img { animation: none; }
+  .kenn-cinema__heading, .kenn-cinema__dust { visibility: hidden !important; }
+  .kenn-cinema.is-cinema-playing .experiencia-kenn__media {
+    opacity: 1; border-color: rgba(177,211,255,.52);
+  }
+  .kenn-cinema.is-cinema-playing .experiencia-kenn__picture,
+  .kenn-cinema.is-cinema-playing .experiencia-kenn__media::after { clip-path: none; }
 }

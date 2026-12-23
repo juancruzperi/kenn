@@ -8,11 +8,11 @@
     <meta name="description" content="KENN: DJ, animador y maestro de ceremonias. Musicalización, planificación y coordinación de eventos para vivir momentos que dejan huella.">
     <link rel="icon" type="image/png" sizes="256x256" href="assets/favicon-kenn-k.png?v=1">
     <link rel="shortcut icon" type="image/x-icon" href="favicon.ico?v=1">
-    <link rel="stylesheet" href="css/styles.css?v=play-forma-degrade-oscuro-20261222">
+    <link rel="stylesheet" href="css/styles.css?v=kenn-cinema-20261222">
     <!-- GSAP y ScrollTrigger: zoom del video sincronizado con el scroll. -->
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js" defer></script>
-    <script src="js/script.js?v=play-forma-20261222" defer></script>
+    <script src="js/script.js?v=kenn-cinema-20261222" defer></script>
   </head>
   <body>
     <header class="site-header" data-header>
@@ -185,19 +185,13 @@
            Después se incorporarán ANTES, DURANTE y Y DESPUÉS.
            La foto todavía no existe: el placeholder evita solicitudes fallidas. -->
       <section class="experiencia-kenn" id="experiencia-kenn" data-caracol-destino aria-labelledby="experiencia-kenn-title" hidden>
-        <div class="experiencia-kenn__inner">
-          <div class="experiencia-kenn__intro">
-            <h2 class="experiencia-kenn__title experiencia-kenn__reveal" id="experiencia-kenn-title">Ahora empieza mi trabajo</h2>
-            <img
-              class="experiencia-kenn__logo experiencia-kenn__reveal"
-              src="assets/logo-kenn.svg"
-              alt="Kenn"
-              width="861"
-              height="441"
-              decoding="async"
-            >
+        <div class="experiencia-kenn__inner kenn-cinema">
+          <h2 class="kenn-cinema__accessible-title" id="experiencia-kenn-title" tabindex="-1">Ahora empieza mi trabajo</h2>
+          <div class="kenn-cinema__heading" aria-hidden="true">
+            <div class="kenn-cinema__line kenn-cinema__top"><span class="kenn-cinema__text"><span class="kenn-cinema__word">AHORA</span> <span class="kenn-cinema__word">EMPIEZA</span></span></div>
+            <div class="kenn-cinema__line kenn-cinema__bottom"><span class="kenn-cinema__text"><span class="kenn-cinema__word">MI</span> <span class="kenn-cinema__word">TRABAJO</span></span></div>
           </div>
-
+          <canvas class="kenn-cinema__dust" aria-hidden="true"></canvas>
           <div class="experiencia-kenn__media experiencia-kenn__reveal">
             <picture class="experiencia-kenn__picture">
               <source media="(max-width: 767px) and (orientation: portrait)" srcset="assets/fotos/kenn-trabajo-mobile-v2.webp?v=20261205-01">
@@ -524,15 +518,8 @@
       <span>Desliza para ver más</span>
       <span class="hero__scroll-arrows" aria-hidden="true"><span></span><span></span></span>
     </div>
-    <!-- Obturador editorial del primer PLAY: seis franjas decorativas. -->
-    <div class="experiencia-kenn__wipe" data-caracol-wipe aria-hidden="true">
-      <span class="experiencia-kenn__shutter" style="--shutter-row: 0"></span>
-      <span class="experiencia-kenn__shutter" style="--shutter-row: 1"></span>
-      <span class="experiencia-kenn__shutter" style="--shutter-row: 2"></span>
-      <span class="experiencia-kenn__shutter" style="--shutter-row: 3"></span>
-      <span class="experiencia-kenn__shutter" style="--shutter-row: 4"></span>
-      <span class="experiencia-kenn__shutter" style="--shutter-row: 5"></span>
-    </div>
+    <!-- Estado de la entrada cinematográfica, compartido con el indicador de scroll. -->
+    <div class="experiencia-kenn__wipe" data-caracol-wipe aria-hidden="true"></div>
     <div class="kenn-navigation-fade" data-kenn-navigation-fade aria-hidden="true"></div>
   </body>
 </html>
