@@ -593,7 +593,7 @@ const kennNavigateTo = (() => {
     // recuperamos el espacio que queda después de la caja real de PLAY.
     const stageRect = stage.getBoundingClientRect();
     const buttonRect = play.getBoundingClientRect();
-    const gap = Math.max(0, Math.round(stageRect.bottom - buttonRect.bottom - 8));
+    const gap = Math.max(0, Math.round(stageRect.bottom - buttonRect.bottom - 36));
     destination.style.setProperty('--kenn-experience-overlap', gap + 'px');
   }
 
