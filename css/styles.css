@@ -2317,9 +2317,8 @@ a {
 
 @media (max-width: 767px) {
   .historia-cta {
-    min-height: 74vh;
-    min-height: 74svh;
-    padding: clamp(3.5rem, 8svh, 5rem) 2.5vw;
+    min-height: 0;
+    padding: clamp(2rem, 5svh, 2.8rem) 2.5vw clamp(1.7rem, 4.2svh, 2.4rem);
   }
   .historia-cta__inner { width: 100%; }
   .historia-cta__prelude { margin-bottom: clamp(.7rem, 2svh, 1.1rem); }
@@ -2335,6 +2334,10 @@ a {
   .historia-cta { min-height: 100svh; padding-block: 2.8rem; }
   .historia-cta__script { font-size: clamp(1.3rem, 4vw, 2rem); }
   .historia-cta__intro { font-size: clamp(1rem, 2.7vw, 1.5rem); }
+}
+
+@media (max-width: 767px) and (max-height: 480px) and (orientation: landscape) {
+  .historia-cta { min-height: 0; padding-block: 1.8rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3576,6 +3579,9 @@ body > main {
   place-items: center;
   gap: 0;
   --cinema-title-gap: clamp(7px, 1.2svh, 14px);
+  --kenn-logo-width: clamp(145px, 13vw, 195px);
+  --kenn-logo-height: calc(var(--kenn-logo-width) * .5122);
+  --kenn-portrait-gap: clamp(15px, 2.5svh, 24px);
   --cinema-travel: 35svh;
   --cinema-shift: 0px;
   --cinema-text-opacity: 0;
@@ -3635,11 +3641,31 @@ body > main {
   white-space: nowrap;
 }
 .kenn-cinema__word { display: inline-block; }
+.kenn-cinema__portrait {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: var(--kenn-portrait-gap);
+}
+.kenn-cinema__logo {
+  display: block;
+  width: var(--kenn-logo-width);
+  height: auto;
+  flex-shrink: 0;
+  object-fit: contain;
+  margin: 0;
+}
+.kenn-cinema.is-cinema-playing .kenn-cinema__logo {
+  opacity: var(--cinema-glow);
+}
 .experiencia-kenn .kenn-cinema .experiencia-kenn__media {
   position: relative;
   z-index: 1;
   width: min(91%, 1160px, 123vh);
-  width: min(91%, 1160px, 123svh);
+  width: min(91%, 1160px, 123svh, calc((100svh - var(--kenn-logo-height) - var(--kenn-portrait-gap) - 28px) * 1.5));
   max-width: none;
   aspect-ratio: 3 / 2;
   background: transparent;
@@ -3681,9 +3707,33 @@ body > main {
     0 20px 65px rgba(0,0,0, calc(.26 * var(--cinema-glow)));
 }
 @media (max-width: 767px) {
-  .caracol.is-enhanced + .experiencia-kenn:not([hidden]) { margin-top: 0; }
+  /* Recuperar solo el pie vacío del pin después de abrir PLAY. */
+  .caracol.is-enhanced + .experiencia-kenn:not([hidden]) {
+    margin-top: calc(0px - var(--kenn-experience-overlap, 0px));
+  }
+  .experiencia-kenn .kenn-cinema {
+    --kenn-logo-width: clamp(120px, 34vw, 155px);
+    --kenn-portrait-gap: clamp(12px, 2.2svh, 18px);
+  }
+  /* Durante la entrada la escena sigue a pantalla completa. Una vez
+     revelado el retrato, la sección solo mide lo que ocupa logo + foto. */
+  .experiencia-kenn .kenn-cinema:not(.is-cinema-playing) {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    padding: clamp(.75rem, 2svh, 1.1rem) 0 clamp(.65rem, 1.6svh, .95rem);
+  }
+  .experiencia-kenn .fase-antes {
+    padding-top: clamp(1.4rem, 3.7svh, 2rem);
+  }
 }
 @media (max-width: 767px) and (orientation: portrait) {
+  .kenn-cinema__line {
+    left: var(--page-gutter);
+    right: var(--page-gutter);
+    font-size: clamp(32px, 11.5vw, 54px);
+    line-height: .98;
+  }
   .kenn-cinema__text { flex-direction: column; gap: .045em; }
   .experiencia-kenn .kenn-cinema .experiencia-kenn__media {
     width: min(88%, 420px, 62svh);
@@ -3692,6 +3742,7 @@ body > main {
 }
 @media (prefers-reduced-motion: reduce) {
   .kenn-cinema.is-cinema-complete .experiencia-kenn__picture img { animation: none; }
+  .kenn-cinema.is-cinema-playing .kenn-cinema__logo { opacity: 1; }
   .kenn-cinema__heading, .kenn-cinema__dust { visibility: hidden !important; }
   .kenn-cinema.is-cinema-playing .experiencia-kenn__media {
     opacity: 1; border-color: rgba(177,211,255,.52);

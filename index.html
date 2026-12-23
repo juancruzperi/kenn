@@ -8,11 +8,11 @@
     <meta name="description" content="KENN: DJ, animador y maestro de ceremonias. Musicalización, planificación y coordinación de eventos para vivir momentos que dejan huella.">
     <link rel="icon" type="image/png" sizes="256x256" href="assets/favicon-kenn-k.png?v=1">
     <link rel="shortcut icon" type="image/x-icon" href="favicon.ico?v=1">
-    <link rel="stylesheet" href="css/styles.css?v=kenn-tu-historia-sin-pausa-20261222">
+    <link rel="stylesheet" href="css/styles.css?v=kenn-ajuste-mobile-20261222">
     <!-- GSAP y ScrollTrigger: zoom del video sincronizado con el scroll. -->
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js" defer></script>
-    <script src="js/script.js?v=kenn-tu-historia-sin-pausa-20261222" defer></script>
+    <script src="js/script.js?v=kenn-ajuste-mobile-20261222" defer></script>
   </head>
   <body>
     <header class="site-header" data-header>
@@ -192,14 +192,18 @@
             <div class="kenn-cinema__line kenn-cinema__bottom"><span class="kenn-cinema__text"><span class="kenn-cinema__word">MI</span> <span class="kenn-cinema__word">TRABAJO</span></span></div>
           </div>
           <canvas class="kenn-cinema__dust" aria-hidden="true"></canvas>
-          <div class="experiencia-kenn__media experiencia-kenn__reveal">
-            <picture class="experiencia-kenn__picture">
-              <source media="(max-width: 767px) and (orientation: portrait)" srcset="assets/fotos/kenn-trabajo-mobile-v2.webp?v=20261205-01">
-              <img src="assets/fotos/kenn-trabajo-desktop.webp?v=20261205-01"
-                   alt="Kenn animando un evento con un micrófono bajo luces azules"
-                   width="1200" height="800"
-                   loading="lazy" decoding="async">
-            </picture>
+          <div class="kenn-cinema__portrait">
+            <img class="kenn-cinema__logo" src="assets/logo-kenn.svg" alt="Kenn"
+                 width="861" height="441" decoding="async" loading="lazy">
+            <div class="experiencia-kenn__media experiencia-kenn__reveal">
+              <picture class="experiencia-kenn__picture">
+                <source media="(max-width: 767px) and (orientation: portrait)" srcset="assets/fotos/kenn-trabajo-mobile-v2.webp?v=20261205-01">
+                <img src="assets/fotos/kenn-trabajo-desktop.webp?v=20261205-01"
+                     alt="Kenn animando un evento con un micrófono bajo luces azules"
+                     width="1200" height="800"
+                     loading="lazy" decoding="async">
+              </picture>
+            </div>
           </div>
         </div>
 

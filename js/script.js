@@ -582,18 +582,36 @@ const kennNavigateTo = (() => {
   let canvasScale = 1;
   let resizePending = false;
 
+  function syncSecretGap() {
+    if (!destination || !activated || !stage || !play) return;
+    if (window.innerWidth >= 768 || !section.classList.contains('is-enhanced') ||
+        cinema?.classList.contains('is-cinema-playing')) {
+      destination.style.removeProperty('--kenn-experience-overlap');
+      return;
+    }
+    // La escena fijada mantiene todo su recorrido de scroll. Solo
+    // recuperamos el espacio que queda después de la caja real de PLAY.
+    const stageRect = stage.getBoundingClientRect();
+    const buttonRect = play.getBoundingClientRect();
+    const gap = Math.max(0, Math.round(stageRect.bottom - buttonRect.bottom - 8));
+    destination.style.setProperty('--kenn-experience-overlap', gap + 'px');
+  }
+
   function goToSecret() {
     if (!destination) return;
     if (!activated) {
       // Solicitar el retrato responsive al abrir PLAY, antes de su revelación.
       const portrait = photo?.querySelector('img');
       if (portrait) portrait.loading = 'eager';
+      const logo = cinema?.querySelector('.kenn-cinema__logo');
+      if (logo) logo.loading = 'eager';
       destination.hidden = false;
       activated = true;
       section.classList.add('is-secret-open');
       destination.classList.add('is-visible');
       if (services) services.classList.remove('is-delayed-reveal', 'is-after-play');
       play.setAttribute('aria-expanded', 'true');
+      syncSecretGap();
       window.dispatchEvent(new Event('kenn:secret-opened'));
       if (window.ScrollTrigger) {
         window.ScrollTrigger.sort();
@@ -633,11 +651,23 @@ const kennNavigateTo = (() => {
     travel = photo.getBoundingClientRect().height / 2 + 1;
     const stacked = window.matchMedia('(max-width: 767px) and (orientation: portrait)').matches;
     cinema.style.setProperty('--cinema-shift', '0px');
-    for (const line of lines) {
-      line.style.fontSize = '100px';
-      const natural = line.querySelector('.kenn-cinema__text').getBoundingClientRect().width;
-      line.style.fontSize = Math.min(w * .945 / Math.max(1, natural) * 100,
-        h * (stacked ? .218 : .28)) + 'px';
+    if (stacked) {
+      // Mobile: tamaño uniforme para las cuatro palabras, dentro del
+      // mismo gutter que ANTES y los demás títulos de la experiencia.
+      let commonSize = Math.min(w * .115, 54, h * .16);
+      for (const line of lines) {
+        line.style.fontSize = '100px';
+        const natural = line.querySelector('.kenn-cinema__text').getBoundingClientRect().width;
+        commonSize = Math.min(commonSize, line.clientWidth * .98 / Math.max(1, natural) * 100);
+      }
+      for (const line of lines) line.style.fontSize = commonSize + 'px';
+    } else {
+      for (const line of lines) {
+        line.style.fontSize = '100px';
+        const natural = line.querySelector('.kenn-cinema__text').getBoundingClientRect().width;
+        line.style.fontSize = Math.min(w * .945 / Math.max(1, natural) * 100,
+          h * .28) + 'px';
+      }
     }
     points = [];
     if (!buildMask || !dustContext || !dust) return;
@@ -755,8 +785,29 @@ const kennNavigateTo = (() => {
     clearDust();
     points = [];
     if (dust) { dust.width = 1; dust.height = 1; }
+    // Al compactar la escena en mobile, conservar el punto de lectura
+    // en el viewport. Si ya se avanzó a ANTES, conservar su posición.
+    const mobile = window.innerWidth < 768 && cinema && activated && !suspended;
+    const oldScene = mobile ? cinema.getBoundingClientRect() : null;
+    const anchor = oldScene && oldScene.bottom <= 0 ?
+      destination.querySelector('[data-fase-antes]') :
+      cinema?.querySelector('.kenn-cinema__portrait');
+    const shouldAnchor = oldScene && oldScene.top <= window.innerHeight * .5 && anchor;
+    const oldTop = shouldAnchor ? anchor.getBoundingClientRect().top : 0;
+
     cinema?.classList.remove('is-cinema-playing');
     if (animateCamera && !cinemaMotion.matches) cinema?.classList.add('is-cinema-complete');
+    if (mobile) {
+      syncSecretGap();
+      window.ScrollTrigger?.sort();
+      window.ScrollTrigger?.refresh();
+      if (shouldAnchor) {
+        const delta = anchor.getBoundingClientRect().top - oldTop;
+        if (Math.abs(delta) > 1) window.scrollTo({
+          top: Math.max(0, window.scrollY + delta), behavior: 'instant',
+        });
+      }
+    }
     wipe?.classList.remove('is-active', 'is-covering');
     play.removeAttribute('aria-disabled');
     transitionPending = false;
@@ -818,6 +869,7 @@ const kennNavigateTo = (() => {
   play.addEventListener('click', activateCinema, { signal: cinemaEvents.signal });
   window.addEventListener('resize', () => {
     if (transitionPending) resizePending = true;
+    else syncSecretGap();
   }, { passive: true, signal: cinemaEvents.signal });
   document.addEventListener('visibilitychange', () => {
     stopClock();
@@ -1205,11 +1257,14 @@ const kennNavigateTo = (() => {
     }
     // El grid de la escena centra la caja sin transformarla. Medirla
     // evita saltos en los bordes mientras el retrato gira en perspectiva.
-    const bounds = stage.getBoundingClientRect();
+    const portrait = photo.parentElement;
+    const bounds = portrait.getBoundingClientRect();
     const w = photo.offsetWidth, h = photo.offsetHeight;
     if (!w || !h) return;
-    const x = (event.clientX - bounds.left - bounds.width / 2) / (w / 2);
-    const y = (event.clientY - bounds.top - bounds.height / 2) / (h / 2);
+    // La caja estable del retrato ahora incluye el logo; medir el offset
+    // de la foto conserva el reflejo alineado con el mouse real.
+    const x = (event.clientX - bounds.left - photo.offsetLeft - w / 2) / (w / 2);
+    const y = (event.clientY - bounds.top - photo.offsetTop - h / 2) / (h / 2);
     if (Math.abs(x) > 1 || Math.abs(y) > 1) {
       release();
       return;
