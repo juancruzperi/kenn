@@ -2198,17 +2198,15 @@ a {
 }
 
 
-/* CTA FINAL PÚBLICO · TU HISTORIA ----------------------------------------
-   Después de la fotografía fullscreen, un momento de calma con una sola
-   acción dorada que lleva al footer. Sin fotografías ni recursos externos.
------------------------------------------------------------------------- */
+/* TU HISTORIA · pausa narrativa: dos frases y una máscara fotográfica fija. */
 .historia-cta {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
-  min-height: 100vh;
-  min-height: 100svh;
-  padding: clamp(7rem, 12svh, 11rem) var(--page-gutter);
+  min-height: 82vh;
+  min-height: 82svh;
+  padding: clamp(4rem, 9svh, 7rem) 3vw;
   overflow: hidden;
   background: var(--color-navy);
   text-align: center;
@@ -2219,45 +2217,165 @@ a {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: min(100%, 1100px);
+  width: min(100%, 1600px);
+  min-width: 0;
+  margin-inline: auto;
+  text-align: center;
 }
 
 .historia-cta__prelude {
   width: 100%;
-  margin-bottom: clamp(2.2rem, 5svh, 3.1rem);
+  margin-bottom: clamp(.7rem, 2.2svh, 1.45rem);
 }
 
-/* Un acento serif sobrio y elegante, sin líneas decorativas. */
 .historia-cta__script {
-  flex-shrink: 0;
   margin: 0;
   color: var(--color-white);
-  /* Una única familia sans serif para las cuatro líneas del CTA. */
   font-family: var(--font-sans);
-  font-style: normal;
-  font-weight: 600;
-  letter-spacing: -.035em;
-  font-size: clamp(1.8rem, 2.2vw, 2.65rem);
-  line-height: 1.18;
+  font-weight: 800;
+  font-size: clamp(2rem, 4.35vw, 4.75rem);
+  line-height: 1.08;
+  letter-spacing: -.042em;
 }
 
-/* Texto de apoyo más discreto; TU HISTORIA conserva el protagonismo. */
 .historia-cta__intro {
-  margin: 0 0 clamp(0.15rem, 0.7svh, 0.5rem);
-  color: rgba(255, 255, 255, 0.78);
-  font-size: clamp(1.1rem, 1.35vw, 1.45rem);
+  margin: 0 0 clamp(.8rem, 2.2svh, 2rem);
+  color: rgba(255,255,255,.87);
+  font-size: clamp(1rem, 2.3vw, 2.65rem);
   font-weight: 400;
-  line-height: 1.45;
-  letter-spacing: 0.025em;
+  line-height: 1.2;
+  letter-spacing: .012em;
 }
 
 .historia-cta__title {
+  display: inline-grid;
+  grid-template-columns: max-content;
+  width: max-content;
+  max-width: none;
+  position: relative;
   margin: 0;
-  font-size: clamp(3.4rem, 5.1vw, 5.65rem);
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  line-height: 1.04;
-  text-wrap: balance;
+  font: 900 clamp(28px, 13vw, 245px)/.98 "Arial Black", Arial, Helvetica, sans-serif;
+  letter-spacing: -.06em;
+  white-space: nowrap;
+  text-wrap: nowrap;
+  color: var(--color-white);
+}
+
+.historia-cta__mask {
+  grid-area: 1 / 1;
+  display: block;
+  white-space: nowrap;
+}
+
+.historia-cta__mask--next { display: none; }
+
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .historia-cta__mask {
+    background-color: #eceff6;
+    background-image: linear-gradient(0deg, rgba(255,255,255,.11), rgba(255,255,255,.11)), var(--photo);
+    background-position: center, var(--pos, center);
+    background-size: cover, cover;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: .5px rgba(240,244,255,.15);
+    filter: brightness(1.13) saturate(1.10);
+  }
+
+  /* Archivos del carrusel, en su orden narrativo aprobado.
+     Cada imagen empieza cada 3 s; el fundido de 1.2 s mantiene
+     siempre una fotografía debajo de la entrante, sin cortes. */
+  .historia-cta__mask:nth-child(1) { --photo: url('../assets/fotos/caracol-02.webp'); --pos: 50% 29%; }
+  .historia-cta__mask:nth-child(2) { --photo: url('../assets/fotos/caracol-05.webp'); --pos: 50% 36%; --delay: 3s; }
+  .historia-cta__mask:nth-child(3) { --photo: url('../assets/fotos/caracol-06.webp'); --pos: 50% 35%; --delay: 6s; }
+  .historia-cta__mask:nth-child(4) { --photo: url('../assets/fotos/caracol-08.webp'); --pos: 50% 43%; --delay: 9s; }
+  .historia-cta__mask:nth-child(5) { --photo: url('../assets/fotos/caracol-10.webp'); --pos: 50% 39%; --delay: 12s; }
+
+  .historia-cta__mask--next {
+    display: block;
+    opacity: 0;
+    animation: historia-mask-frame 15s ease-in-out infinite backwards;
+    animation-delay: var(--delay);
+    animation-play-state: paused;
+  }
+  .historia-cta__mask--last { animation-name: historia-mask-last; }
+  .historia-cta.is-mask-playing .historia-cta__mask--next { animation-play-state: running; }
+
+  @keyframes historia-mask-frame {
+    0% { opacity: 0; }
+    8%, 28% { opacity: 1; }
+    28.1%, 100% { opacity: 0; }
+  }
+
+  @keyframes historia-mask-last {
+    0% { opacity: 0; }
+    8%, 20% { opacity: 1; }
+    28%, 100% { opacity: 0; }
+  }
+}
+
+/* Pausa de movimiento discreta y accesible, aparte de las tres líneas. */
+.historia-cta__pause {
+  position: absolute;
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  bottom: clamp(1rem, 3svh, 1.8rem);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  color: rgba(255,255,255,.72);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.historia-cta__pause[hidden] { display: none !important; }
+.historia-cta__pause:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.historia-cta__pause:hover { color: #fff; }
+.historia-cta__pause span {
+  display: block;
+  width: 10px;
+  height: 13px;
+  box-sizing: border-box;
+  border-left: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+}
+.historia-cta__pause[aria-pressed="true"] span {
+  width: 0;
+  height: 0;
+  border: 0;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-left: 10px solid currentColor;
+}
+
+@media (max-width: 767px) {
+  .historia-cta {
+    min-height: 74vh;
+    min-height: 74svh;
+    padding: clamp(3.5rem, 8svh, 5rem) 2.5vw;
+  }
+  .historia-cta__inner { width: 100%; }
+  .historia-cta__prelude { margin-bottom: clamp(.7rem, 2svh, 1.1rem); }
+  .historia-cta__script { font-size: clamp(1.45rem, 7vw, 2.1rem); }
+  .historia-cta__intro {
+    font-size: clamp(.95rem, 4.5vw, 1.4rem);
+    margin-bottom: clamp(.85rem, 2.3svh, 1.45rem);
+  }
+  .historia-cta__title { font-size: clamp(28px, 13vw, 98px); }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .historia-cta { min-height: 100svh; padding-block: 2.8rem; }
+  .historia-cta__script { font-size: clamp(1.3rem, 4vw, 2rem); }
+  .historia-cta__intro { font-size: clamp(1rem, 2.7vw, 1.5rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .historia-cta__mask--next { animation: none; opacity: 0; }
+  .historia-cta__pause { display: none !important; }
 }
 
 /* CTA compartido: ambos PLAY usan la misma tipografía,
@@ -2345,28 +2463,11 @@ a {
 
 /* Contrapeso invisible: texto y subrayado quedan centrados frente
    al título, mientras la flecha permanece a su derecha. */
-.caracol__play.kenn-play-link::before,
-.historia-cta__link.kenn-play-link::before {
+.caracol__play.kenn-play-link::before {
   content: '';
   flex: 0 0 var(--cta-arrow-width);
   height: 1px;
   pointer-events: none;
-}
-
-/* DALE PLAY: más presencia que los enlaces secundarios, pero sin
-   perder el subrayado, la flecha ni su estilo editorial. */
-.historia-cta__link.kenn-play-link {
-  --cta-arrow-width: clamp(29px, 3.45vw, 44px);
-  /* El CTA respira debajo del título, sin competir con él. */
-  margin-top: clamp(2rem, 4.4svh, 2.8rem);
-  font-size: clamp(2rem, 2.4vw, 2.55rem);
-  gap: clamp(1rem, 2.2vw, 1.85rem);
-}
-.historia-cta__link .kenn-play-link__text::after {
-  height: 3px;
-}
-.historia-cta__link .kenn-play-link__arrow {
-  width: var(--cta-arrow-width);
 }
 
 @media (max-width: 767px) {
@@ -2378,19 +2479,12 @@ a {
 /* Reveal secuencial: no se oculta nada si no hay JS o se reduce movimiento. */
 .historia-cta.is-animated .historia-cta__reveal {
   opacity: 0;
-  transform: translate3d(0, 30px, 0);
-  transition:
-    opacity 850ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 850ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.historia-cta.is-animated .historia-cta__reveal.is-visible {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-}
+.historia-cta.is-animated .historia-cta__reveal.is-visible { opacity: 1; }
 .historia-cta.is-animated .historia-cta__reveal:nth-child(1) { transition-delay: 0ms; }
 .historia-cta.is-animated .historia-cta__reveal:nth-child(2) { transition-delay: 130ms; }
 .historia-cta.is-animated .historia-cta__reveal:nth-child(3) { transition-delay: 250ms; }
-.historia-cta.is-animated .historia-cta__reveal:nth-child(4) { transition-delay: 410ms; }
 
 /* FOOTER KENN: versión compacta, centrada, con logo, lema y tres contactos. */
 .footer-kenn {
@@ -2622,152 +2716,6 @@ a {
   .footer-kenn__icon-box::after,.footer-kenn__back {
     transition: none;
   }
-}
-
-/* TU HISTORIA · composición editorial coherente en desktop y mobile.
-   Titular en una línea en ambas vistas, sin cambiar el botón dorado
-   ni el reveal ya implementado. */
-@media (min-width: 768px) {
-  .historia-cta {
-    min-height: clamp(580px, 82svh, 840px);
-    padding-block: clamp(3rem, 5svh, 4.5rem);
-    padding-inline: clamp(2rem, 6vw, 8rem);
-    text-align: left;
-  }
-
-  .historia-cta__inner {
-    width: min(100%, 1340px);
-    margin-inline: auto;
-    align-items: flex-start;
-    text-align: left;
-  }
-
-  .historia-cta__prelude {
-    position: relative;
-    width: auto;
-    margin-bottom: clamp(1.3rem, 2.7svh, 2rem);
-  }
-
-  .historia-cta__script {
-    font-size: clamp(2.55rem, 3.2vw, 3.65rem);
-    font-weight: 700;
-    line-height: 1.12;
-  }
-
-  .historia-cta__intro {
-    margin-bottom: clamp(.7rem, 1.4svh, 1.1rem);
-    font-size: clamp(1.5rem, 1.85vw, 2rem);
-  }
-
-  .historia-cta__title {
-    font-size: clamp(4.25rem, 7.7vw, 8.75rem);
-    font-weight: 800;
-    line-height: .98;
-    letter-spacing: -.065em;
-    white-space: nowrap;
-    text-wrap: nowrap;
-  }
-
-  .historia-cta__title-line {
-    display: inline;
-  }
-
-  /* El contrapeso invisible era útil para un CTA centrado.
-     En composición izquierda solo desplazaría el texto hacia adentro. */
-  .historia-cta__link.kenn-play-link::before {
-    display: none;
-  }
-
-  .historia-cta__link.kenn-play-link {
-    align-self: flex-start;
-    margin-top: clamp(1.55rem, 3.1svh, 2.35rem);
-    font-size: clamp(3rem, 3.7vw, 4.25rem);
-    --cta-arrow-width: clamp(36px, 3.9vw, 58px);
-    gap: clamp(1.25rem, 2.2vw, 2rem);
-  }
-}
-
-@media (max-width: 767px) {
-  .historia-cta {
-    /* Altura determinada por el contenido: evita espacios vacíos excesivos. */
-    min-height: 0;
-    padding: clamp(3.25rem, 7svh, 4.4rem) var(--page-gutter)
-             clamp(3.5rem, 7.5svh, 4.6rem);
-    text-align: center;
-  }
-
-  .historia-cta__inner {
-    width: min(100%, 470px);
-    align-items: center;
-    text-align: center;
-  }
-
-  /* Layout explícito: ni el título ni sus dos spans pueden apilarse. */
-  .historia-cta__title-line {
-    display: inline-block;
-    flex: 0 0 auto;
-  }
-
-  /* Entrada y frase principal tienen su propio ritmo. */
-  .historia-cta__prelude { margin-bottom: clamp(1.55rem, 3.3svh, 2.05rem); }
-
-  .historia-cta__script {
-    font-size: clamp(1.35rem, 5.8vw, 1.55rem);
-    font-weight: 500;
-    line-height: 1.25;
-  }
-
-  /* El texto de apoyo se lee unido al título, no como otra sección. */
-  .historia-cta__intro {
-    font-size: clamp(1.2rem, 5.4vw, 1.4rem);
-    line-height: 1.35;
-    margin-bottom: clamp(.55rem, 1.2svh, .8rem);
-  }
-
-  .historia-cta__title {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    justify-content: center;
-    gap: .22em;
-    width: 100%;
-    font-size: clamp(2rem, 9.5vw, 2.55rem);
-    line-height: 1.04;
-    font-weight: 800;
-    letter-spacing: -.055em;
-    white-space: nowrap;
-    text-wrap: nowrap;
-  }
-
-  .historia-cta__link.kenn-play-link {
-    --cta-arrow-width: clamp(24px, 7.5vw, 40px);
-    margin-top: clamp(2rem, 4.3svh, 2.75rem);
-    padding-block: 0.45rem 0.75rem;
-    font-size: clamp(1.5rem, 8.6vw, 2.7rem);
-    gap: clamp(.65rem, 3vw, 1.25rem);
-    width: max-content;
-    max-width: 100%;
-    flex-wrap: nowrap;
-    white-space: nowrap;
-  }
-
-  .historia-cta__link .kenn-play-link__text {
-    flex: 0 0 auto;
-    white-space: nowrap;
-  }
-
-  .historia-cta__link .kenn-play-link__arrow {
-    width: var(--cta-arrow-width);
-  }
-
-}
-
-@media (max-height: 480px) and (orientation: landscape) {
-  .historia-cta { min-height: 100svh; padding-block: 2.5rem; }
-  .historia-cta__prelude { margin-bottom: 1.6rem; }
-  .historia-cta__script { font-size: 1.4rem; }
-  .historia-cta__title { font-size: clamp(2.4rem, 7vw, 4.5rem); }
-  .historia-cta__link { margin-top: 1.8rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

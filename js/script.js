@@ -1478,32 +1478,103 @@ const kennNavigateTo = (() => {
 })();
 
 
-// CTA TU HISTORIA: revelado suave y salto directo al futuro footer.
-// Es independiente del botón PLAY que abre las secciones secretas.
+// TU HISTORIA · foto dentro de las letras, sin zoom ni desplazamiento.
+// El loop usa CSS (5 fotos, 3s por foto, fundido de 1.2s) y se suspende
+// fuera de pantalla, en pestaña oculta, con pausa voluntaria o movimiento reducido.
 (() => {
   'use strict';
 
   const section = document.querySelector('[data-historia-cta]');
-  if (!section) return;
+  const inner = section?.querySelector('.historia-cta__inner');
+  const title = section?.querySelector('.historia-cta__title');
+  const base = title?.querySelector('.historia-cta__mask--base');
+  const pause = section?.querySelector('[data-historia-pause]');
+  if (!section || !inner || !title || !base || !pause) return;
 
   const revealItems = [...section.querySelectorAll('[data-historia-reveal]')];
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const canMask = window.CSS?.supports?.('background-clip', 'text') ||
+    window.CSS?.supports?.('-webkit-background-clip', 'text');
+  let visible = false;
+  let revealed = false;
+  let paused = false;
+  let suspended = false;
+  let fittingWidth = 0;
+  let fittingHeight = 0;
 
-  // DALE PLAY navega mediante el fade compartido (data-kenn-nav).
-  // El enlace href="#contacto" sigue funcionando sin JavaScript.
-  if (reducedMotion || !('IntersectionObserver' in window)) return;
-
-  const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      revealItems.forEach(item => item.classList.add('is-visible'));
-      observer.disconnect();
-      return;
+  function fitTitle(force = false) {
+    const width = inner.clientWidth;
+    if (!width) return;
+    const height = window.innerHeight;
+    if (!force && width === fittingWidth && height === fittingHeight) return;
+    fittingWidth = width;
+    fittingHeight = height;
+    // Medir el glifo real, incluyendo su tracking; no depende de un ancho
+    // estimado ni de la resolución física del teléfono.
+    title.style.fontSize = '100px';
+    const natural = base.getBoundingClientRect().width;
+    if (natural > 0) {
+      let size = width * .988 / natural * 100;
+      // En landscape bajo conservamos espacio para las dos líneas y el cue.
+      if (height <= 480 && window.innerWidth > height) size = Math.min(size, height * .27);
+      title.style.fontSize = Math.max(1, Math.min(260, size)) + 'px';
     }
-  }, { threshold: 0.20 });
+  }
 
-  section.classList.add('is-animated');
-  observer.observe(section);
+  function reveal() {
+    if (revealed) return;
+    revealed = true;
+    revealItems.forEach(item => item.classList.add('is-visible'));
+  }
+
+  function sync() {
+    const enabled = Boolean(canMask) && !motion.matches;
+    pause.hidden = !enabled;
+    section.classList.toggle('is-mask-playing',
+      enabled && visible && !paused && !document.hidden && !suspended);
+    if (motion.matches) reveal();
+  }
+
+  function togglePause() {
+    paused = !paused;
+    pause.setAttribute('aria-pressed', String(paused));
+    pause.setAttribute('aria-label', paused ?
+      'Reanudar animación de Tu historia' : 'Pausar animación de Tu historia');
+    sync();
+  }
+
+  pause.addEventListener('click', togglePause);
+  window.addEventListener('resize', () => fitTitle(), { passive: true });
+  document.fonts?.ready.then(() => fitTitle(true));
+  if ('ResizeObserver' in window) {
+    const resizeObserver = new ResizeObserver(() => fitTitle());
+    resizeObserver.observe(inner);
+  }
+
+  fitTitle(true);
+  if ('IntersectionObserver' in window) {
+    if (!motion.matches) section.classList.add('is-animated');
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        visible = entry.isIntersecting && entry.intersectionRatio >= .2;
+        if (visible) {
+          fitTitle();
+          reveal();
+        }
+      }
+      sync();
+    }, { threshold: [0, .2] });
+    observer.observe(section);
+  } else {
+    visible = true;
+    reveal();
+  }
+
+  motion.addEventListener?.('change', sync);
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('pagehide', () => { suspended = true; sync(); });
+  window.addEventListener('pageshow', () => { suspended = false; fitTitle(true); sync(); });
+  sync();
 })();
 
 
@@ -1765,7 +1836,7 @@ const kennNavigateTo = (() => {
   // La intro secreta es solo su bloque inicial: ANTES y DURANTE quedan fuera.
   const scenes = [...document.querySelectorAll(
     '[data-tu-momento], [data-caracol-stage], .experiencia-kenn__inner, ' +
-    '[data-despues-stage], [data-momento-expand-stage]'
+    '[data-despues-stage], [data-momento-expand-stage], [data-historia-cta]'
   )];
   const outro = document.querySelector('[data-caracol-outro]');
   const playButton = outro?.querySelector('[data-caracol-play]');
