@@ -3788,3 +3788,58 @@ body > main {
   .kenn-cinema.is-cinema-playing .experiencia-kenn__picture,
   .kenn-cinema.is-cinema-playing .experiencia-kenn__media::after { clip-path: none; }
 }
+
+/* Retrato de Kenn · perspectiva interactiva y reflejo frío sobre la misma foto.
+   Sin texturas duplicadas ni modificaciones del zoom cinematográfico del img. */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .experiencia-kenn .kenn-cinema.is-photo-tilt-enabled:not(.is-cinema-playing) .experiencia-kenn__media {
+    /* Sustituir la elevación fija anterior por movimiento continuo. */
+    scale: 1;
+    translate: 0 0;
+    transition: box-shadow 450ms ease, border-color 450ms ease;
+  }
+
+  .kenn-cinema.is-photo-tilt-enabled:not(.is-cinema-playing) .experiencia-kenn__media.is-photo-tilting {
+    transform: perspective(1250px) translate3d(0, var(--kenn-photo-lift, 0px), 0)
+      rotateX(var(--kenn-photo-rx, 0deg)) rotateY(var(--kenn-photo-ry, 0deg))
+      scale(var(--kenn-photo-scale, 1));
+    transform-origin: center;
+    will-change: transform;
+  }
+
+  .kenn-cinema.is-photo-tilt-enabled .experiencia-kenn__picture {
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* Un halo difuso y una reflexión diagonal suave: ambos responden al
+     puntero y se recortan en la foto, nunca sobre el fondo o el texto. */
+  .kenn-cinema.is-photo-tilt-enabled:not(.is-cinema-playing) .experiencia-kenn__picture::before,
+  .kenn-cinema.is-photo-tilt-enabled:not(.is-cinema-playing) .experiencia-kenn__picture::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: var(--kenn-reflect-opacity, 0);
+    mix-blend-mode: screen;
+  }
+
+  .kenn-cinema.is-photo-tilt-enabled:not(.is-cinema-playing) .experiencia-kenn__picture::before {
+    background: radial-gradient(
+      ellipse 46% 60% at var(--kenn-reflect-x, 50%) var(--kenn-reflect-y, 50%),
+      rgba(224, 240, 255, .28) 0%,
+      rgba(159, 197, 255, .14) 32%,
+      rgba(120, 169, 255, .045) 57%,
+      transparent 83%
+    );
+  }
+
+  .kenn-cinema.is-photo-tilt-enabled:not(.is-cinema-playing) .experiencia-kenn__picture::after {
+    background: linear-gradient(115deg,
+      transparent 35%, rgba(193, 221, 255, .025) 43%,
+      rgba(234, 246, 255, .17) 50%, rgba(180, 214, 255, .05) 57%, transparent 66%
+    );
+    transform: translate3d(var(--kenn-reflect-offset, 0%), 0, 0);
+  }
+}

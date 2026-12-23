@@ -1105,6 +1105,146 @@ const kennNavigateTo = (() => {
 
 
 
+// Retrato: inclinación y reflejo frío originales, solo con ratón de escritorio.
+// Se usa la escena estable para medir el puntero; la rotación de la foto
+// no cambia su propia zona de interacción ni el zoom de la cámara.
+(() => {
+  'use strict';
+
+  const stage = document.querySelector('.kenn-cinema');
+  const photo = stage?.querySelector('.experiencia-kenn__media');
+  if (!stage || !photo) return;
+
+  const capability = window.matchMedia(
+    '(min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
+  );
+  const events = new AbortController();
+  const state = { x: 0, y: 0, strength: 0 };
+  const target = { x: 0, y: 0, strength: 0 };
+  const props = [
+    '--kenn-photo-rx', '--kenn-photo-ry', '--kenn-photo-lift',
+    '--kenn-photo-scale', '--kenn-reflect-x', '--kenn-reflect-y',
+    '--kenn-reflect-offset', '--kenn-reflect-opacity',
+  ];
+  let frame = 0;
+  let previous = null;
+  const clamp = n => Math.max(-1, Math.min(1, n));
+
+  function stop() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    previous = null;
+  }
+
+  function resetImmediately() {
+    stop();
+    state.x = state.y = state.strength = 0;
+    target.x = target.y = target.strength = 0;
+    photo.classList.remove('is-photo-tilting');
+    props.forEach(prop => photo.style.removeProperty(prop));
+  }
+
+  function eligible() {
+    return capability.matches && !document.hidden &&
+      !stage.closest('[hidden], [inert]') &&
+      !stage.classList.contains('is-cinema-playing') &&
+      !document.querySelector('.fullscreen-menu.is-open');
+  }
+
+  function draw() {
+    const { x, y, strength } = state;
+    photo.style.setProperty('--kenn-photo-rx', (-y * 5.5).toFixed(3) + 'deg');
+    photo.style.setProperty('--kenn-photo-ry', (x * 6.5).toFixed(3) + 'deg');
+    photo.style.setProperty('--kenn-photo-lift', (-2.5 * strength).toFixed(3) + 'px');
+    photo.style.setProperty('--kenn-photo-scale', (1 + .012 * strength).toFixed(5));
+    photo.style.setProperty('--kenn-reflect-x', (50 + 47 * x).toFixed(2) + '%');
+    photo.style.setProperty('--kenn-reflect-y', (50 + 47 * y).toFixed(2) + '%');
+    photo.style.setProperty('--kenn-reflect-offset', (x * 44).toFixed(2) + '%');
+    photo.style.setProperty('--kenn-reflect-opacity', strength.toFixed(4));
+  }
+
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(tick);
+  }
+
+  function tick(now) {
+    frame = 0;
+    if (!eligible()) {
+      resetImmediately();
+      return;
+    }
+    const dt = previous === null ? 16.67 : Math.min(50, now - previous);
+    previous = now;
+    // Amortiguación más rápida al seguir el mouse, regreso suave al centro.
+    const factor = 1 - Math.exp(-dt / (target.strength ? 85 : 145));
+    let moving = false;
+    for (const key of ['x', 'y', 'strength']) {
+      state[key] += (target[key] - state[key]) * factor;
+      if (Math.abs(target[key] - state[key]) > .001) moving = true;
+      else state[key] = target[key];
+    }
+    if (!moving && !target.strength) {
+      resetImmediately();
+      return;
+    }
+    draw();
+    if (moving) schedule();
+    else previous = null;
+  }
+
+  function release() {
+    if (!frame && !state.strength && !target.strength) return;
+    target.x = target.y = target.strength = 0;
+    schedule();
+  }
+
+  function onPointer(event) {
+    if (event.pointerType !== 'mouse' || !eligible()) {
+      release();
+      return;
+    }
+    // El grid de la escena centra la caja sin transformarla. Medirla
+    // evita saltos en los bordes mientras el retrato gira en perspectiva.
+    const bounds = stage.getBoundingClientRect();
+    const w = photo.offsetWidth, h = photo.offsetHeight;
+    if (!w || !h) return;
+    const x = (event.clientX - bounds.left - bounds.width / 2) / (w / 2);
+    const y = (event.clientY - bounds.top - bounds.height / 2) / (h / 2);
+    if (Math.abs(x) > 1 || Math.abs(y) > 1) {
+      release();
+      return;
+    }
+    target.x = clamp(x);
+    target.y = clamp(y);
+    target.strength = 1;
+    photo.classList.add('is-photo-tilting');
+    schedule();
+  }
+
+  function syncCapability() {
+    stage.classList.toggle('is-photo-tilt-enabled', capability.matches);
+    if (!capability.matches) resetImmediately();
+  }
+
+  syncCapability();
+  capability.addEventListener?.('change', syncCapability);
+  stage.addEventListener('pointermove', onPointer, { passive: true, signal: events.signal });
+  stage.addEventListener('pointerleave', release, { passive: true, signal: events.signal });
+  stage.addEventListener('pointercancel', release, { passive: true, signal: events.signal });
+  window.addEventListener('scroll', release, { passive: true, signal: events.signal });
+  window.addEventListener('resize', resetImmediately, { passive: true, signal: events.signal });
+  window.addEventListener('blur', resetImmediately, { signal: events.signal });
+  document.addEventListener('visibilitychange', resetImmediately, { signal: events.signal });
+  window.addEventListener('pagehide', event => {
+    resetImmediately();
+    if (!event.persisted) {
+      capability.removeEventListener?.('change', syncCapability);
+      events.abort();
+    }
+  }, { signal: events.signal });
+  window.addEventListener('pageshow', syncCapability, { signal: events.signal });
+})();
+
 // ANTES: fade-up por bloques, una sola vez, después de activar PLAY.
 // No altera las animaciones aprobadas del caracol ni del título inicial.
 (() => {
