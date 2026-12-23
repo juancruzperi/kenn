@@ -614,7 +614,7 @@ const kennNavigateTo = (() => {
   }
 
   // Una sola línea de tiempo: polvo > frase legible > apertura letterbox.
-  // 250 ms de fondo, 900 ms de aparición, 1200 ms de lectura, 1100 ms de apertura.
+  // 250 ms de fondo, 900 ms de aparición, 1200 ms de lectura, 320 ms de salida anticipada y 780 ms de apertura.
   // La cámara del retrato continúa suavemente después de la entrada.
   function stopClock() {
     cancelAnimationFrame(cinemaFrame);
@@ -732,16 +732,19 @@ const kennNavigateTo = (() => {
 
   function renderCinema(time) {
     const p = clamp((time - 250) / 900);
-    const opening = apertureEase((time - 2350) / 1100);
-    const exit = clamp((time - 3040) / 410);
+    // El texto se aparta primero y pierde opacidad antes de que aparezca
+    // la rendija. La foto mantiene su apertura suave, pero sin texto encima.
+    const shift = 1 - (1 - clamp((time - 2350) / 400)) ** 3;
+    const opening = apertureEase((time - 2670) / 780);
+    const exit = ease((time - 2390) / 280);
     const glow = 1 - (1 - clamp((time - 3020) / 430)) ** 2;
-    const opacity = materialValue(p, [0, 0, .17, .68, 1, 1]) * (1 - exit ** 2);
+    const opacity = materialValue(p, [0, 0, .17, .68, 1, 1]) * (1 - exit);
     const blur = materialValue(p, [11, 11, 7, 2.5, 0, 0]);
     cinema.style.setProperty('--cinema-text-opacity', String(opacity));
     cinema.style.setProperty('--cinema-text-blur', blur + 'px');
-    cinema.style.setProperty('--cinema-shift', travel * opening + 'px');
+    cinema.style.setProperty('--cinema-shift', travel * shift + 'px');
     cinema.style.setProperty('--cinema-inset', 49.85 * (1 - opening) + '%');
-    cinema.style.setProperty('--cinema-photo-opacity', time >= 2350 ? '1' : '0');
+    cinema.style.setProperty('--cinema-photo-opacity', time >= 2670 ? '1' : '0');
     cinema.style.setProperty('--cinema-glow', String(glow));
     if (time < 1150) drawDust(p);
     else if (points.length) { clearDust(); points = []; }
